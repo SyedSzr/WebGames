@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sum Break</title>
+<style>
+  :root{--bg:#f8faff;--ink:#1d1d1f;--card:#fff;--line:#e3e6ee;--purple:#5a2d6e;}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font-family:"Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;user-select:none;-webkit-user-select:none}
+  #app{max-width:480px;margin:0 auto;padding:10px 16px 24px;display:flex;flex-direction:column;align-items:center}
+  header{width:100%;display:flex;align-items:center;justify-content:space-between;height:56px}
+  header .title{display:flex;align-items:center;gap:6px;font-weight:700;font-size:clamp(18px,6vw,26px);white-space:nowrap}
+  .hdr-right{gap:0!important}
+  header .logo{width:30px;height:30px;border-radius:7px;background:#111;position:relative}
+  header .logo i{position:absolute;border-radius:50%}
+  header .logo i:nth-child(1){width:11px;height:11px;background:#9aa5ff;left:4px;top:4px}
+  header .logo i:nth-child(2){width:11px;height:11px;background:#6ee7b7;right:4px;bottom:4px}
+  .icon-btn{background:none;border:0;padding:6px;cursor:pointer;color:var(--ink);display:grid;place-items:center;border-radius:50%}
+  .icon-btn:hover{background:#0000000d}
+  .icon-btn:disabled{opacity:.3;cursor:default}
+  .icon-btn svg{width:28px;height:28px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .hdr-right{display:flex;gap:6px;align-items:center}
+  .sub{font-size:13px;color:#777;margin:0 0 4px;height:18px}
+  #boardWrap{position:relative}
+  canvas{display:block;touch-action:none;cursor:grab}
+  canvas.drag{cursor:grabbing}
+  .btns{display:flex;gap:16px;width:100%;margin:10px 0 18px}
+  .btns button{flex:1;height:52px;border-radius:14px;border:2.5px solid #111;background:#f1f1f3;font:600 20px inherit;
+    font-family:inherit;cursor:pointer;color:#111}
+  .btns button:disabled{border-color:transparent;background:#e5e5e8;color:#a0a0a5;cursor:default}
+  .btns button:not(:disabled):active{transform:scale(.97)}
+  .how{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px 10px 14px;
+    display:flex;justify-content:space-around;text-align:center;color:var(--purple);font-weight:600;font-size:18px;line-height:1.2}
+  .how div{display:flex;flex-direction:column;align-items:center;gap:8px;width:45%}
+  .how svg{width:110px;height:80px}
+  .overlay{position:fixed;inset:0;background:#0000006e;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:18px;padding:24px;max-width:360px;width:100%;box-shadow:0 12px 40px #0004;text-align:center}
+  .modal h2{margin:0 0 8px;font-size:26px}
+  .modal p{margin:6px 0 14px;color:#444;line-height:1.4;text-align:left}
+  .modal.c p{text-align:center}
+  .modal .row{display:flex;gap:10px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+  .modal button.b{padding:12px 20px;border-radius:12px;border:2.5px solid #111;background:#111;color:#fff;font:600 17px inherit;font-family:inherit;cursor:pointer}
+  .modal button.b.alt{background:#fff;color:#111}
+  .toggle{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:18px}
+  .toggle input{width:22px;height:22px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="btnRestart" title="Restart puzzle"><svg viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="title"><span class="logo"><i></i><i></i></span>Sum Break</div>
+    <div class="hdr-right">
+      <button class="icon-btn" id="btnHelp" title="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17v.01"/></svg></button>
+      <button class="icon-btn" id="btnUndoTop" title="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 0 12"/></svg></button>
+      <button class="icon-btn" id="btnSettings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <div class="sub" id="sub"></div>
+  <div id="boardWrap"><canvas id="cv"></canvas></div>
+  <div class="btns">
+    <button id="btnUndo" disabled>Undo</button>
+    <button id="btnHint">Hint</button>
+  </div>
+  <div class="how">
+    <div>
+      <svg viewBox="0 0 110 80">
+        <rect x="0" y="0" width="0" height="0"/>
+        <path d="M14 14a14 14 0 0 1 28 0v26a14 14 0 0 1-28 0z" fill="#66c0ff" transform="translate(0,0)"/>
+        <path d="M24 38h8v6h-8z" fill="#66c0ff"/>
+        <circle cx="28" cy="16" r="14" fill="#66c0ff"/><circle cx="28" cy="52" r="14" fill="#66c0ff"/>
+        <circle cx="72" cy="16" r="14" fill="#33ddff"/><circle cx="72" cy="52" r="14" fill="#e8e1da"/>
+        <text x="28" y="21" text-anchor="middle" font-size="14" font-weight="600" fill="#0e3d73">2</text>
+        <text x="28" y="57" text-anchor="middle" font-size="14" font-weight="600" fill="#0e3d73">2</text>
+        <text x="72" y="21" text-anchor="middle" font-size="14" font-weight="600" fill="#0a4a5c">4</text>
+      </svg>
+      Merge identical neighbors
+    </div>
+    <div>
+      <svg viewBox="0 0 110 80">
+        <circle cx="38" cy="16" r="14" fill="#e8e1da"/><circle cx="72" cy="16" r="14" fill="#6ee7b7"/>
+        <circle cx="38" cy="52" r="14" fill="#e8e1da"/><circle cx="72" cy="52" r="14" fill="#e8e1da"/>
+        <text x="72" y="21" text-anchor="middle" font-size="14" font-weight="600" fill="#075e3f">8</text>
+      </svg>
+      Until one number remains
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="ovHelp"><div class="modal">
+  <h2>How to play</h2>
+  <p>• Drag a circle onto an <b>identical</b> neighbouring circle (up, down, left or right).<br>
+     • They merge into one circle with double the value.<br>
+     • Keep merging until <b>only one number</b> remains.<br>
+     • Stuck? Use <b>Undo</b>, or tap <b>Hint</b> to see a winning merge.</p>
+  <div class="row"><button class="b" data-close>Got it</button></div>
+</div></div>
+
+<div class="overlay" id="ovSettings"><div class="modal">
+  <h2>Settings</h2>
+  <label class="toggle"><span>Sound</span><input type="checkbox" id="chkSound" checked></label>
+  <div class="row">
+    <button class="b alt" id="btnRestart2">Restart puzzle</button>
+    <button class="b alt" id="btnNew">New puzzle</button>
+  </div>
+  <div class="row"><button class="b" data-close>Close</button></div>
+</div></div>
+
+<div class="overlay" id="ovResult"><div class="modal c">
+  <h2 id="resTitle"></h2><p id="resText"></p>
+  <div class="row" id="resBtns"></div>
+</div></div>
+
+<script>
+(() => {
+'use strict';
+const N = 3;
+const COLORS = {
+  1:['#9aa5ff','#2b2f8a'], 2:['#66c0ff','#0e3d73'], 4:['#33ddff','#0a4a5c'], 8:['#6ee7b7','#075e3f'],
+  16:['#a6f09a','#16620f'], 32:['#f3ea8a','#6b5f00'], 64:['#ffc78a','#7a3d00'], 128:['#ff9fb0','#7a1530'],
+  256:['#d9a6ff','#4b1a80'], 512:['#ffd1ec','#7a1a55']
+};
+const EMPTY_COL = '#e8e1da';
+const $ = id => document.getElementById(id);
+const cv = $('cv'), ctx = cv.getContext('2d');
+
+let W = 360, p = 120, dpr = 1;
+let cells = [], initial = [], history = [], vis = [];
+let moves = 0, over = false, level = 1, sound = true;
+let drag = null, hint = null;
+
+/* ---------- puzzle generation (reverse splits => always solvable) ---------- */
+function rng(seed){ let a = seed >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const nbrs = i => { const r = i / N | 0, c = i % N, o = [];
+  if (r > 0) o.push(i - N); if (r < N - 1) o.push(i + N); if (c > 0) o.push(i - 1); if (c < N - 1) o.push(i + 1); return o; };
+
+function generate(seed){
+  for (let t = 0; t < 500; t++){
+    const r = rng(seed * 7919 + t * 104729 + 13);
+    const g = Array(N * N).fill(0);
+    g[r() * 9 | 0] = 32;
+    const want = 8 + (r() < .5 ? 1 : 0);
+    let count = 1;
+    while (count < want){
+      const cand = [];
+      for (let i = 0; i < g.length; i++) if (g[i] > 1) for (const n of nbrs(i)) if (!g[n]) cand.push([i, n, g[i]]);
+      if (!cand.length) break;
+      const tot = cand.reduce((s, c) => s + c[2], 0);
+      let x = r() * tot, pick = cand[0];
+      for (const c of cand){ x -= c[2]; if (x <= 0){ pick = c; break; } }
+      g[pick[0]] /= 2; g[pick[1]] = g[pick[0]]; count++;
+    }
+    if (count >= 8 && Math.max(...g) >= 8) return g;
+  }
+  return [1,1,2,1,16,4,1,2,4];
+}
+
+/* ---------- solver (for hints) ---------- */
+function solve(g, memo){
+  let balls = 0; for (const v of g) if (v) balls++;
+  if (balls <= 1) return [];
+  const key = g.join(',');
+  if (memo.has(key)) return memo.get(key);
+  let res = null;
+  outer: for (let i = 0; i < g.length; i++){
+    if (!g[i]) continue;
+    for (const j of nbrs(i)){
+      if (g[j] !== g[i]) continue;
+      const n = g.slice(); n[j] *= 2; n[i] = 0;
+      const sub = solve(n, memo);
+      if (sub){ res = [[i, j], ...sub]; break outer; }
+    }
+  }
+  memo.set(key, res); return res;
+}
+const hasMove = g => g.some((v, i) => v && nbrs(i).some(j => g[j] === v));
+const ballCount = g => g.reduce((s, v) => s + (v ? 1 : 0), 0);
+
+/* ---------- geometry ---------- */
+const cx = i => ((i % N) + .5) * p, cy = i => ((i / N | 0) + .5) * p;
+const ratio = v => Math.min(.95, .376 + .0792 * Math.log2(v));
+const colors = v => COLORS[v] || ['#ffffff', '#333'];
+
+function resize(){
+  dpr = window.devicePixelRatio || 1;
+  W = Math.max(260, Math.min(window.innerWidth - 32, 460, window.innerHeight - 340 > 280 ? window.innerHeight - 340 : 280));
+  p = W / N;
+  cv.style.width = W + 'px'; cv.style.height = W + 'px';
+  cv.width = W * dpr; cv.height = W * dpr;
+}
+
+/* ---------- game flow ---------- */
+function load(g){
+  cells = g.slice(); initial = g.slice(); history = []; moves = 0; over = false; drag = null; hint = null;
+  vis = cells.map(v => ({ r: v ? ratio(v) : 0, pop: 0 }));
+  hideResult(); updateUI();
+}
+function newLevel(l){ level = l; try{ localStorage.setItem('sb_level', level); }catch(e){} load(generate(level)); }
+function updateUI(){
+  $('sub').textContent = 'Puzzle #' + level + '  ·  Moves: ' + moves;
+  $('btnUndo').disabled = $('btnUndoTop').disabled = history.length === 0;
+}
+function doMerge(from, to){
+  history.push(cells.slice());
+  cells[to] *= 2; cells[from] = 0; moves++;
+  vis[to].pop = 1; vis[from].r = 0;
+  blip(260 + Math.log2(cells[to]) * 70);
+  hint = null; updateUI();
+  if (ballCount(cells) === 1) setTimeout(() => showResult(true), 450);
+  else if (!hasMove(cells)) setTimeout(() => showResult(false), 450);
+}
+function undo(){
+  if (!history.length) return;
+  cells = history.pop(); moves = Math.max(0, moves - 1); over = false; drag = null; hint = null;
+  cells.forEach((v, i) => vis[i].r = v ? ratio(v) : 0);
+  hideResult(); updateUI();
+}
+function showHint(){
+  if (over || drag) return;
+  const sol = solve(cells, new Map());
+  if (sol && sol.length){ hint = { from: sol[0][0], to: sol[0][1], t0: performance.now() }; }
+  else { hint = null; toast('No solution from here — try Undo'); }
+}
+function showResult(win){
+  over = true;
+  $('resTitle').textContent = win ? 'Solved! 🎉' : 'No more moves';
+  $('resText').textContent = win
+    ? 'You merged everything into ' + Math.max(...cells) + ' in ' + moves + ' moves.'
+    : 'No identical neighbours are left to merge.';
+  const b = $('resBtns'); b.innerHTML = '';
+  const mk = (t, alt, f) => { const e = document.createElement('button'); e.className = 'b' + (alt ? ' alt' : ''); e.textContent = t; e.onclick = f; b.appendChild(e); };
+  if (win){ mk('Replay', true, () => load(initial)); mk('Next puzzle', false, () => newLevel(level + 1)); }
+  else { mk('Undo', true, undo); mk('Restart', false, () => load(initial)); }
+  $('ovResult').classList.add('show');
+}
+function hideResult(){ $('ovResult').classList.remove('show'); }
+let toastEl;
+function toast(t){
+  if (!toastEl){ toastEl = document.createElement('div');
+    toastEl.style.cssText = 'position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:12px;z-index:20;font-size:15px;transition:opacity .3s';
+    document.body.appendChild(toastEl); }
+  toastEl.textContent = t; toastEl.style.opacity = 1;
+  clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.style.opacity = 0, 1800);
+}
+
+/* ---------- sound ---------- */
+let ac;
+function blip(f){
+  if (!sound) return;
+  try{ ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .22);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + .22);
+  }catch(e){}
+}
+
+/* ---------- input ---------- */
+function pt(e){ const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cv.addEventListener('pointerdown', e => {
+  if (over || (drag && drag.anim)) return;
+  const [x, y] = pt(e);
+  const c = Math.floor(x / p), r = Math.floor(y / p);
+  if (c < 0 || r < 0 || c >= N || r >= N) return;
+  const i = r * N + c;
+  if (!cells[i]) return;
+  cv.setPointerCapture(e.pointerId); cv.classList.add('drag'); hint = null;
+  drag = { from: i, sx: x, sy: y, to: -1, off: 0, dx: 0, dy: 0, anim: null };
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag || drag.anim) return;
+  const [x, y] = pt(e), dx = x - drag.sx, dy = y - drag.sy;
+  const i = drag.from, v = cells[i];
+  let best = -1, bestProj = 6, bd = null;
+  for (const j of nbrs(i)){
+    if (cells[j] !== v) continue;
+    const d = [Math.sign(cx(j) - cx(i)), Math.sign(cy(j) - cy(i))];
+    const proj = dx * d[0] + dy * d[1];
+    if (proj > bestProj){ bestProj = proj; best = j; bd = d; }
+  }
+  if (best >= 0){ drag.to = best; drag.off = Math.min(p, bestProj); drag.dx = drag.dy = 0; }
+  else {
+    drag.to = -1; drag.off = 0;
+    const m = Math.hypot(dx, dy) || 1, k = Math.min(m, p * .14) / m;   // rubber band
+    drag.dx = dx * k; drag.dy = dy * k;
+  }
+});
+function release(){
+  if (!drag || drag.anim) return;
+  cv.classList.remove('drag');
+  if (drag.to >= 0 && drag.off > p * .4) drag.anim = { target: p, merge: true };
+  else drag.anim = { target: 0, merge: false };
+}
+cv.addEventListener('pointerup', release);
+cv.addEventListener('pointercancel', release);
+
+/* ---------- drawing ---------- */
+function rrect(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+function circle(x, y, r, col){ ctx.beginPath(); ctx.arc(x, y, Math.max(0, r), 0, 7); ctx.fillStyle = col; ctx.fill(); }
+function ball(x, y, v, rat, pop){
+  const s = 1 + (pop || 0) * .16, r = rat * p / 2 * s, [bg, fg] = colors(v);
+  circle(x, y, r, bg);
+  ctx.fillStyle = fg; ctx.font = '600 ' + Math.round(r * .75) + 'px "Segoe UI",system-ui,sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(v, x, y + r * .04);
+}
+function pill(a, b, rad, lw){
+  const x1 = Math.min(cx(a), cx(b)) - rad, y1 = Math.min(cy(a), cy(b)) - rad;
+  const w = Math.abs(cx(a) - cx(b)) + rad * 2, h = Math.abs(cy(a) - cy(b)) + rad * 2;
+  rrect(x1, y1, w, h, rad); ctx.fillStyle = '#fff'; ctx.fill();
+  ctx.lineWidth = lw; ctx.strokeStyle = '#111'; ctx.stroke();
+}
+function bridge(x1, y1, r1, x2, y2, r2, col){
+  const dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+  const reach = r1 + r2 + p * .22;
+  if (d < 2 || d > reach) return;
+  const t = Math.min(.95, 1 - (d - (r1 + r2) * .8) / (reach - (r1 + r2) * .8));
+  if (t <= 0) return;
+  const ux = dx / d, uy = dy / d, nx = -uy, ny = ux, h = Math.min(r1, r2) * t * .8;
+  const a1 = Math.sqrt(Math.max(0, r1 * r1 - h * h)), a2 = Math.sqrt(Math.max(0, r2 * r2 - h * h));
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, pin = h * .45;
+  ctx.beginPath();
+  ctx.moveTo(x1 + ux * a1 + nx * h, y1 + uy * a1 + ny * h);
+  ctx.quadraticCurveTo(mx + nx * pin, my + ny * pin, x2 - ux * a2 + nx * h, y2 - uy * a2 + ny * h);
+  ctx.lineTo(x2 - ux * a2 - nx * h, y2 - uy * a2 - ny * h);
+  ctx.quadraticCurveTo(mx - nx * pin, my - ny * pin, x1 + ux * a1 - nx * h, y1 + uy * a1 - ny * h);
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+}
+
+function frame(now){
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, W);
+
+  // animate visuals
+  for (let i = 0; i < cells.length; i++){
+    const tr = cells[i] ? ratio(cells[i]) : 0;
+    vis[i].r += (tr - vis[i].r) * .28;
+    vis[i].pop *= .88; if (vis[i].pop < .01) vis[i].pop = 0;
+  }
+  // animate drag release
+  if (drag && drag.anim){
+    drag.off += (drag.anim.target - drag.off) * .32;
+    drag.dx *= .6; drag.dy *= .6;
+    if (Math.abs(drag.anim.target - drag.off) < 1.2){
+      const d = drag; drag = null; cv.classList.remove('drag');
+      if (d.anim.merge) doMerge(d.from, d.to);
+    }
+  }
+
+  // pill / hint pill
+  let pillA = -1, pillB = -1, lw = Math.max(3, p * .02);
+  if (drag && drag.to >= 0){ pillA = drag.from; pillB = drag.to; }
+  else if (hint){
+    if (now - hint.t0 > 2600) hint = null;
+    else { pillA = hint.from; pillB = hint.to; }
+  }
+  if (pillA >= 0){
+    const ra = Math.max(ratio(cells[pillA]), ratio(cells[pillB])) * p / 2;
+    const rad = Math.max(p * .23, ra + p * .03);
+    if (hint && !drag) lw += Math.sin((now - hint.t0) / 120) * 1.2 + 1;
+    pill(pillA, pillB, rad, lw);
+    circle(cx(pillA), cy(pillA), Math.min(ra, p * .19), EMPTY_COL);
+  }
+
+  // balls
+  const dragging = drag ? drag.from : -1;
+  for (let i = 0; i < cells.length; i++){
+    if (!cells[i] || i === dragging) continue;
+    ball(cx(i), cy(i), cells[i], vis[i].r, vis[i].pop);
+  }
+  if (drag){
+    const i = drag.from, v = cells[i], rat = vis[i].r;
+    let x = cx(i) + drag.dx, y = cy(i) + drag.dy;
+    if (drag.to >= 0){
+      const j = drag.to, ux = Math.sign(cx(j) - cx(i)), uy = Math.sign(cy(j) - cy(i));
+      x = cx(i) + ux * drag.off; y = cy(i) + uy * drag.off;
+      const col = colors(v)[0], r = rat * p / 2;
+      bridge(x, y, r, cx(j), cy(j), vis[j].r * p / 2, col);
+    }
+    ball(x, y, v, rat, 0);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- wiring ---------- */
+const open = id => $(id).classList.add('show');
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('.overlay').classList.remove('show'));
+$('btnHelp').onclick = () => open('ovHelp');
+$('btnSettings').onclick = () => open('ovSettings');
+$('btnUndo').onclick = $('btnUndoTop').onclick = undo;
+$('btnHint').onclick = showHint;
+$('btnRestart').onclick = () => load(initial);
+$('btnRestart2').onclick = () => { $('ovSettings').classList.remove('show'); load(initial); };
+$('btnNew').onclick = () => { $('ovSettings').classList.remove('show'); newLevel(level + 1); };
+$('chkSound').onchange = e => sound = e.target.checked;
+window.addEventListener('resize', resize);
+window.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'z') undo(); });
+
+resize();
+let saved = 0; try{ saved = +localStorage.getItem('sb_level') || 0; }catch(e){}
+newLevel(saved || (Math.floor(Date.now() / 864e5) % 100000));
+requestAnimationFrame(frame);
+
+// test hook
+window.__sb = { get cells(){ return cells; }, solve: () => solve(cells, new Map()), doMerge, generate };
+})();
+</script>
+</body>
+</html>
