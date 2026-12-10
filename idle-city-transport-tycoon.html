@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1224">
+<title>Idle City Transport Tycoon</title>
+<style>
+:root{
+  --bg:#070d1c; --panel:#101a33; --card:#192747; --card2:#22325a; --line:#2c3e6b;
+  --text:#eef3ff; --dim:#97a8cf; --gold:#fbbf24; --green:#34d399; --red:#f87171; --blue:#60a5fa;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{color:var(--text);font:15px/1.3 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
+#app{width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--panel);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hud{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#0b1530,#0e1a3a);flex:0 0 auto}
+.coinbox{display:flex;align-items:center;gap:8px;background:#0a1128;border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 5px;flex:1;min-width:0}
+.goal{flex:0 0 auto;margin:0;padding:7px 12px;background:#1b2b55;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
+.goal span{position:relative;z-index:1}
+.goal i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2f5fd0aa;transition:width .3s}
+.goal.go{background:#0f7a5c;animation:pulse 1.2s infinite}
+.coin{width:34px;height:34px;font-size:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#fbbf24 55%,#b45309);display:grid;place-items:center;color:#7c4a03;font-weight:900;box-shadow:0 0 0 2px #fcd34d55;flex:none}
+#coins{font-size:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs{background:#0a1128;border:1px solid var(--line);border-radius:12px;padding:3px 10px;text-align:center;min-width:62px}
+.hs small{display:block;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+.hs b{font-size:18px;font-variant-numeric:tabular-nums}
+#rate{color:var(--green)}
+.iconbtn{width:38px;height:38px;border-radius:12px;background:var(--card2);font-size:18px;flex:none}
+.cityWrap{flex:0 0 auto;background:#0b1224;position:relative;display:flex;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+canvas{display:block;background:#d9d4c4;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.fab{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
+.fab button,.zoomBtn{pointer-events:auto;background:#0b1224ee;border:2px solid #3b5190;border-radius:16px;padding:10px 16px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
+.fab button:active{transform:scale(.96)}
+.fab .rush.on{background:#b45309;border-color:#fbbf24;animation:pulse 1s infinite}
+.fab button:disabled{opacity:.7}
+.zoomBtn{position:absolute;top:8px;right:8px;padding:6px 10px}
+.hint{position:absolute;top:8px;left:8px;background:#0b1224cc;border-radius:10px;padding:4px 9px;font-size:11px;color:var(--dim);pointer-events:none;transition:opacity 1s}
+@keyframes pulse{50%{filter:brightness(1.35)}}
+.sheet{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel)}
+.content{flex:1;overflow-y:auto;padding:10px 10px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nav{flex:0 0 auto;display:flex;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:#0b1530;border-top:1px solid var(--line)}
+.nav button{flex:1;background:var(--card);padding:12px 10px;border-radius:14px;font-weight:800;color:#c3d0f0;font-size:16px}
+.nav button.act{background:var(--blue);color:#06142e}
+.badge{background:var(--green);color:#052e1f;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px;animation:pulse 1.2s infinite}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;align-items:center;padding-bottom:2px}
+.chip{background:var(--card);padding:8px 14px;border-radius:99px;font-size:14px;color:var(--dim);white-space:nowrap;flex:none;display:flex;gap:5px;align-items:center}
+.chip img{height:14px}
+.chip.act{background:var(--blue);color:#06142e;font-weight:700}
+.bulk{margin-left:auto;flex:none;background:var(--green);color:#052e1f;font-weight:800;padding:9px 14px;border-radius:12px;font-size:14px;white-space:nowrap}
+.bulk:disabled{opacity:.35}
+.card{background:var(--card);border-radius:14px;padding:10px;margin-bottom:9px;border:1px solid #ffffff0d}
+.card.broken{border-color:#b45309}
+.ch{display:flex;gap:10px;align-items:center}
+.ci{width:62px;height:44px;object-fit:contain;background:#2b3a62;border-radius:10px;padding:3px;flex:none}
+.ch b{display:block;font-size:16px}
+.ch small{color:#b4c3e6;font-size:13px}
+.earn{margin-left:auto;text-align:right;color:var(--gold);font-weight:800;font-size:16px}
+.earn small{display:block;color:var(--dim);font-weight:400;font-size:11px}
+.bar{height:6px;background:#0b1224;border-radius:9px;margin:9px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);width:100%;transition:width .2s}
+.ups{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.ups button{position:relative;background:#2a3d70;border-radius:12px;padding:7px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.2;min-height:76px;justify-content:center;box-shadow:inset 0 -3px 0 #0006}
+.ups button:active:not(:disabled){transform:scale(.94)}
+.ups button i{font-style:normal;font-size:20px;line-height:1}
+.ups button span{color:#fff;font-weight:700;font-size:11px}
+.ups button em{font-style:normal;font-weight:600;font-size:10px;color:#c3d0f0}
+.ups button b{color:var(--gold);font-size:13px;margin-top:2px}
+.ups button u{position:absolute;top:3px;right:4px;font-size:9px;text-decoration:none;color:#c3d0f0;background:#0b122466;border-radius:6px;padding:0 4px}
+.ups button.can{background:#17795f;box-shadow:inset 0 -3px 0 #0a4a3a,0 0 0 2px var(--green);animation:pulse 1.4s infinite}
+.ups button.max{opacity:.6}
+.ups button.max b{color:var(--green)}
+.ups button:disabled{cursor:default}
+.shopcard{display:flex;gap:10px;align-items:center}
+.shopcard .meta{flex:1;min-width:0}
+.shopcard .meta b{font-size:16px}
+.shopcard .meta small{color:#b4c3e6;display:block;font-size:13px}
+.shopcard .meta .rec{color:#fcd34d;font-weight:700}
+.shopcard .bar{margin:6px 0 2px}
+.shopcard .bar i{background:linear-gradient(90deg,#34d399,#6ee7b7)}
+.buy{background:#2a3d70;padding:12px 10px;border-radius:14px;font-weight:800;color:var(--gold);min-width:104px;font-size:15px;line-height:1.2;box-shadow:inset 0 -3px 0 #0006}
+.buy small{display:block;font-weight:600;font-size:11px;color:#b4c3e6}
+.buy.can{background:var(--green);color:#052e1f}
+.buy.can small{color:#065f46}
+.buy:disabled{cursor:default}
+.buy:active:not(:disabled){transform:scale(.96)}
+.rules{background:#13204099;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;color:var(--dim);font-size:12px}
+.toast{position:absolute;left:12px;right:12px;top:62px;background:#0b1224f2;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;text-align:center;font-size:13px}
+.toast.show{opacity:1}
+.menu{position:absolute;inset:0;background:#000a;display:none;place-items:center;z-index:10}
+.menu.show{display:grid}
+.menu div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:80%;display:flex;flex-direction:column;gap:12px;text-align:center}
+.menu button{background:var(--card2);padding:11px;border-radius:10px;font-weight:700}
+.menu .danger{background:#7f1d1d}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="hud">
+    <div class="coinbox"><div class="coin">$</div><b id="coins">0</b></div>
+    <div class="hs"><small>Per sec</small><b id="rate">0</b></div>
+    <div class="hs"><small>Fleet</small><b id="vcount">0</b></div>
+    <button class="iconbtn" id="menuBtn" aria-label="Menu">⚙</button>
+  </div>
+  <div class="goal" id="goal"><i id="goalBar"></i><span id="goalTxt"></span></div>
+  <div class="cityWrap" id="cityWrap">
+    <canvas id="cv"></canvas>
+    <div class="hint" id="hint">Drag to pan · pinch to zoom</div>
+    <button class="zoomBtn" id="zoomBtn" aria-label="Zoom">🔍 Zoom</button>
+    <div class="fab">
+      <button id="tipBtn">💰 Tap tips</button>
+      <button id="rushBtn" class="rush">🚦 Rush ×2</button>
+    </div>
+  </div>
+  <div class="sheet">
+    <div class="content" id="content"></div>
+    <nav class="nav">
+      <button id="tabFleet" class="act">🚗 Fleet</button>
+      <button id="tabShop">🛒 Shop</button>
+    </nav>
+  </div>
+  <div class="toast" id="toast"></div>
+  <div class="menu" id="menu"><div>
+    <b>Idle City Transport Tycoon</b>
+    <span id="menuStats"></span>
+    <small style="color:var(--dim)">Progress saves automatically. Away income: 60% for up to 8h.</small>
+    <button id="resetBtn" class="danger">Reset game</button>
+    <button id="closeMenu">Close</button>
+  </div></div>
+</div>
+
+<script>
+"use strict";
+/* ============================ CONFIG ============================ */
+const W = 1120, H = 1520;                       // city is 2x wider and 2x taller than before
+const SAVE_KEY = "idle_city_transport_tycoon_v5";
+const MAXV = 5;                                  // max vehicles of one kind
+const XS = [100, 280, 460, 640, 820, 1000];
+const YS = [100, 250, 400, 550, 700, 850, 1000, 1150, 1300, 1450];
+const ROAD_W = 57;                               // 1.3x wider roads
+const RH = ROAD_W / 2;
+const RIVER_T = 722, RIVER_B = 828;              // river band (roads cross it on bridges)
+const OVERPASSES = [{ x: 460, y: 1150 }, { x: 820, y: 400 }, { x: 280, y: 1300 }, { x: 640, y: 250 }]; // vertical road flies over horizontal road
+const isOp = (x, y) => OVERPASSES.some(o => o.x === x && o.y === y);
+const NODES = [];
+XS.forEach((x, i) => YS.forEach((y, j) => { if (!isOp(x, y)) NODES.push({ x, y, bus: (i + j) % 2 === 0, own: {}, pax: 2, pt: Math.random(), spot: { x: x + 52, y: y - 46 } }); }));
+const BUS_NODES = NODES.filter(n => n.bus);
+const INTERS = new Map(); NODES.forEach(n => INTERS.set(n.x + "," + n.y, n));   // intersections: one vehicle (or compatible straight-through traffic) at a time
+const AIRPORTS = [{ x: 190, y: 175 }, { x: 910, y: 325 }, { x: 550, y: 625 }, { x: 190, y: 1075 }, { x: 730, y: 1225 }, { x: 910, y: 1375 }]
+  .map(a => Object.assign(a, { pax: 2, occ: 0, pt: Math.random(), spot: { x: a.x, y: a.y - 17 } }));
+const LOOP_PTS = [{ x: 28, y: 28 }, { x: 1092, y: 28 }, { x: 1092, y: 1492 }, { x: 28, y: 1492 }, { x: 28, y: 28 }];
+const STATION_DIST = [300, 800, 1414, 2164, 3028, 3942, 4692];
+
+// Economy: Bike (coins). A kind can only be merged up from FULLY UPGRADED vehicles:
+// 4 maxed bikes -> Taxi, 5 maxed taxis -> Bus, 5 maxed buses -> Train. Jet Plane costs coins ($10M).
+// "pay" is the tier multiplier on every fare: one fresh taxi out-earns 5 maxed bikes, one fresh bus 5 maxed taxis, etc.
+const TYPES = {
+  bike:  { name: "Bike Courier", cost: 50,       val: 50,      pay: 1,       seats: 1,   fare: 9,  speed: 170, vs: 1.9,  mode: "road", lane: 14, trip: 330,  desc: "Cheap and zippy. Buy with coins." },
+  taxi:  { name: "City Taxi",    merge: { from: "bike", n: 4 },  val: 6.2e6,   pay: 1000,   seats: 3,   fare: 15, speed: 230, vs: 1.6,  mode: "road", lane: 15, trip: 600,  desc: "Quick rides across town." },
+  bus:   { name: "City Bus",     merge: { from: "taxi", n: 5 },  val: 4.0e10,  pay: 1e6,    seats: 14,  fare: 12, speed: 190, vs: 1.15, mode: "road", lane: 15, trip: 900,  desc: "Fills up at bus stops." },
+  train: { name: "Metro Train",  merge: { from: "bus", n: 5 },   val: 1.86e14, pay: 1e9,    seats: 45,  fare: 15, speed: 320, vs: 1.2,  mode: "rail", lane: 0, desc: "Circles the whole city." },
+  plane: { name: "Jet Plane",    cost: 1e7,       val: 2.0e7,   pay: 30,   seats: 130, fare: 21, speed: 440, vs: 1.8,  mode: "air",  lane: 0, desc: "Airport to airport. Big money." },
+};
+const TYPE_ORDER = ["bike", "taxi", "bus", "train", "plane"];
+const UPG = {
+  seats: { name: "Seats",    ic: "💺", k: 1.0, g: 1.5,  max: 10 },
+  fuel:  { name: "Fuel",     ic: "⛽", k: 0.8, g: 1.45, max: 10 },
+  maint: { name: "Repair",   ic: "🔧", k: 0.8, g: 1.45, max: 10 },
+  speed: { name: "Wheels",   ic: "🛞", k: 0.9, g: 1.5,  max: 10 },
+  over:  { name: "Overhaul", ic: "⭐", k: 6.0, g: 2.6,  max: 5 },
+};
+const UPG_KEYS = Object.keys(UPG);
+const BASE_COL = { bike: "#3b82f6", taxi: "#facc15", bus: "#ef4444", train: "#2563eb", plane: "#e5e7eb" };
+const OVER_COL = ["", "#10b981", "#a855f7", "#f97316", "#06b6d4", "#ec4899", "#84cc16", "#f1f5f9", "#fbbf24"];
+const livery = (type, over) => over ? OVER_COL[over] : BASE_COL[type];
+
+/* ============================ HELPERS ============================ */
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[(Math.random() * arr.length) | 0];
+function fmt(n) {
+  if (n < 1000) return n < 10 && n % 1 ? n.toFixed(1) : String(Math.floor(n));
+  const u = ["K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp"]; let i = -1;
+  while (n >= 1000 && i < u.length - 1) { n /= 1000; i++; }
+  return (n < 10 ? n.toFixed(2) : n < 100 ? n.toFixed(1) : n.toFixed(0)) + u[i];
+}
+function fmtTime(s) { s = Math.ceil(s); const m = (s / 60) | 0; return m ? m + "m " + (s % 60) + "s" : s + "s"; }
+function mulberry(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16), f = v => clamp(v + amt, 0, 255);
+  return "rgb(" + f(n >> 16) + "," + f((n >> 8) & 255) + "," + f(n & 255) + ")";
+}
+function rr(g, x, y, w, h, r) { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); }
+function polyPath(pts) {
+  const clean = [pts[0]];
+  for (let i = 1; i < pts.length; i++) { const p = clean[clean.length - 1]; if (Math.hypot(pts[i].x - p.x, pts[i].y - p.y) > 0.5) clean.push(pts[i]); }
+  const cum = [0];
+  for (let i = 1; i < clean.length; i++) cum.push(cum[i - 1] + Math.hypot(clean[i].x - clean[i - 1].x, clean[i].y - clean[i - 1].y));
+  const len = cum[cum.length - 1];
+  return {
+    len,
+    at(s) {
+      s = clamp(s, 0, Math.max(0, len - 1e-6));
+      let i = 1; while (i < cum.length - 1 && cum[i] < s) i++;
+      const a = clean[i - 1], b = clean[i] || a, l = (cum[i] - cum[i - 1]) || 1, f = (s - cum[i - 1]) / l;
+      return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, dx: (b.x - a.x) / l, dy: (b.y - a.y) / l };
+    }
+  };
+}
+const LOOP = polyPath(LOOP_PTS);
+const STATIONS = STATION_DIST.map(d => {
+  const p = LOOP.at(d); // loop runs clockwise, so the right-hand normal points inward
+  return { x: p.x, y: p.y, dx: p.dx, dy: p.dy, pax: 2, pt: Math.random(), spot: { x: p.x - p.dy * 30, y: p.y + p.dx * 30 } };
+});
+const ALL_STOPS = [...NODES, ...STATIONS, ...AIRPORTS];
+const stopOf = v => v.type === "plane" ? AIRPORTS[v.ap] : v.type === "train" ? STATIONS[v.st] : v.node;
+let walkers = [], puffs = [];
+const PAX_COLS = ["#f59e0b", "#10b981", "#ec4899", "#6366f1", "#14b8a6", "#ef4444", "#8b5cf6"];
+
+/* ============================ VEHICLE ARTWORK ============================ */
+// Drawn top-down, facing +x, centred on (0,0), in art units (scaled by T.vs).
+function drawBikeArt(g, c) {
+  g.lineCap = "round";
+  g.fillStyle = "#1f2937"; g.beginPath(); g.ellipse(-9, 0, 6.5, 1.9, 0, 0, 7); g.ellipse(9, 0, 6.5, 1.9, 0, 0, 7); g.fill();
+  g.strokeStyle = shade(c, -40); g.lineWidth = 1.6; g.beginPath(); g.moveTo(-9, 0); g.lineTo(0, 0); g.lineTo(8, 0); g.stroke();
+  g.fillStyle = "#f97316"; rr(g, -14, -4.6, 8, 9.2, 1.5); g.fill();
+  g.fillStyle = "#fed7aa"; g.fillRect(-12.5, -1, 5, 2);
+  g.strokeStyle = "#111827"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(7, -6); g.lineTo(7, 6); g.stroke();
+  g.fillStyle = c; g.beginPath(); g.ellipse(-1, 0, 4.8, 6.6, 0, 0, 7); g.fill();
+  g.strokeStyle = c; g.lineWidth = 2.2; g.beginPath(); g.moveTo(1, -4.5); g.lineTo(7, -5.5); g.moveTo(1, 4.5); g.lineTo(7, 5.5); g.stroke();
+  g.fillStyle = "#f2c79b"; g.beginPath(); g.arc(2.5, 0, 3.2, 0, 7); g.fill();
+  g.fillStyle = shade(c, -30); g.beginPath(); g.arc(2, 0, 3.4, Math.PI * 0.6, Math.PI * 1.4, true); g.fill();
+}
+function drawTaxiArt(g, c) {
+  g.fillStyle = "#111827";
+  for (const [x, y] of [[-12, -10.5], [-12, 7.5], [10, -10.5], [10, 7.5]]) { rr(g, x - 4, y, 8, 3.2, 1.2); g.fill(); }
+  g.fillStyle = shade(c, -45); rr(g, -20, -9.4, 40, 18.8, 6); g.fill();
+  g.fillStyle = c; rr(g, -20, -9, 40, 18, 6); g.fill();
+  g.fillStyle = "rgba(255,255,255,.28)"; rr(g, -17, -8, 34, 5, 3); g.fill();
+  g.fillStyle = "#111"; for (let i = 0; i < 9; i++) g.fillRect(-16 + i * 4, i % 2 ? -0.2 : -2.2, 4, 2.2);
+  g.fillStyle = "#7dd3fc"; rr(g, 6, -7.2, 8, 14.4, 2); g.fill();
+  g.fillStyle = "#38bdf8"; rr(g, -15, -6.5, 5, 13, 2); g.fill();
+  g.fillStyle = shade(c, 25); rr(g, -9, -7, 15, 14, 3); g.fill();
+  g.fillStyle = "#fff"; rr(g, -5, -3.6, 7, 7.2, 1.5); g.fill();
+  g.fillStyle = "#111"; g.font = "bold 4.5px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("TAXI", -1.5, 0.3);
+  g.fillStyle = "#fff7b2"; g.beginPath(); g.arc(19.3, -5.6, 1.7, 0, 7); g.arc(19.3, 5.6, 1.7, 0, 7); g.fill();
+  g.fillStyle = "#dc2626"; g.fillRect(-20, -6.8, 1.6, 3); g.fillRect(-20, 3.8, 1.6, 3);
+}
+function drawBusArt(g, c) {
+  g.fillStyle = "#111827";
+  for (const x of [-18, 16]) { rr(g, x - 5, -11.6, 10, 3.4, 1.2); g.fill(); rr(g, x - 5, 8.2, 10, 3.4, 1.2); g.fill(); }
+  g.fillStyle = shade(c, -50); rr(g, -30, -10.4, 60, 20.8, 5); g.fill();
+  g.fillStyle = c; rr(g, -30, -10, 60, 20, 5); g.fill();
+  g.fillStyle = "rgba(255,255,255,.9)"; g.fillRect(-28, -1.6, 52, 3.2);
+  g.fillStyle = shade(c, 28); rr(g, -27, -8, 50, 16, 3); g.fill();
+  g.fillStyle = shade(c, -20); for (let i = 0; i < 3; i++) { rr(g, -19 + i * 14, -3.5, 9, 7, 1.5); g.fill(); }
+  g.fillStyle = "#bae6fd"; for (let i = 0; i < 7; i++) { g.fillRect(-25 + i * 7, -9.4, 5, 1.6); g.fillRect(-25 + i * 7, 7.8, 5, 1.6); }
+  g.fillStyle = "#7dd3fc"; rr(g, 24, -8.4, 5, 16.8, 2); g.fill();
+  g.fillStyle = "#38bdf8"; rr(g, -30, -7.5, 3, 15, 1.5); g.fill();
+  g.fillStyle = "#fff7b2"; g.beginPath(); g.arc(29.2, -6.5, 1.6, 0, 7); g.arc(29.2, 6.5, 1.6, 0, 7); g.fill();
+}
+function drawTrainArt(g, c) {
+  g.fillStyle = "#1f2937"; rr(g, -42, -7.6, 84, 15.2, 3); g.fill();
+  const cars = [[-42, "car"], [-14, "car"], [14, "loco"]];
+  for (const [x, kind] of cars) {
+    const body = kind === "loco" ? c : "#f1f5f9";
+    g.fillStyle = body; rr(g, x, -8, 27, 16, kind === "loco" ? [3, 8, 8, 3] : 3); g.fill();
+    g.fillStyle = kind === "loco" ? shade(c, 30) : c; g.fillRect(x + 2, -2, 22, 4);
+    g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + 2, -8, 22, 2); g.fillRect(x + 2, 6, 22, 2);
+    if (kind === "car") { g.fillStyle = "#bae6fd"; for (let i = 0; i < 4; i++) { g.fillRect(x + 3 + i * 6, -6, 4, 2.5); g.fillRect(x + 3 + i * 6, 3.5, 4, 2.5); } }
+  }
+  g.fillStyle = "#7dd3fc"; rr(g, 34, -6, 6, 12, 3); g.fill();
+  g.strokeStyle = "#111827"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(20, -4); g.lineTo(28, 0); g.lineTo(20, 4); g.stroke();
+  g.fillStyle = "#fde68a"; g.beginPath(); g.arc(40.6, -3.6, 1.4, 0, 7); g.arc(40.6, 3.6, 1.4, 0, 7); g.fill();
+}
+function drawPlaneArt(g, c) {
+  const body = c === "#e5e7eb" ? "#f8fafc" : c;
+  const dark = shade(body, -45);
+  g.fillStyle = "#cbd5e1";
+  g.beginPath(); g.moveTo(6, -2.5); g.lineTo(-7, -26); g.lineTo(-13, -26); g.lineTo(-7, -2.5); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(6, 2.5); g.lineTo(-7, 26); g.lineTo(-13, 26); g.lineTo(-7, 2.5); g.closePath(); g.fill();
+  g.fillStyle = dark; g.beginPath(); g.moveTo(-9, -22); g.lineTo(-13, -26); g.lineTo(-10, -26); g.lineTo(-7, -22); g.fill();
+  g.beginPath(); g.moveTo(-9, 22); g.lineTo(-13, 26); g.lineTo(-10, 26); g.lineTo(-7, 22); g.fill();
+  g.fillStyle = "#64748b"; g.beginPath(); g.ellipse(-1, -12, 5, 2.6, 0, 0, 7); g.ellipse(-1, 12, 5, 2.6, 0, 0, 7); g.fill();
+  g.fillStyle = "#1e293b"; g.beginPath(); g.ellipse(3.5, -12, 1.4, 2, 0, 0, 7); g.ellipse(3.5, 12, 1.4, 2, 0, 0, 7); g.fill();
+  g.fillStyle = "#cbd5e1"; g.beginPath(); g.moveTo(-17, -1.5); g.lineTo(-25, -10); g.lineTo(-28, -10); g.lineTo(-23, -1.5); g.fill();
+  g.beginPath(); g.moveTo(-17, 1.5); g.lineTo(-25, 10); g.lineTo(-28, 10); g.lineTo(-23, 1.5); g.fill();
+  g.fillStyle = "#f1f5f9"; g.beginPath(); g.moveTo(-28, -2); g.quadraticCurveTo(-30, 0, -28, 2); g.lineTo(14, 4.4); g.quadraticCurveTo(30, 0, 14, -4.4); g.closePath(); g.fill();
+  const acc = body === "#f8fafc" ? "#3b82f6" : body;
+  g.fillStyle = acc; g.beginPath(); g.moveTo(-28, -2); g.quadraticCurveTo(-30, 0, -28, 2); g.lineTo(-17, 3); g.lineTo(-17, -3); g.closePath(); g.fill();
+  g.fillStyle = acc; g.fillRect(-8, -0.9, 18, 1.8);
+  g.fillStyle = "#0f172a"; g.beginPath(); g.moveTo(15, -2.8); g.quadraticCurveTo(21, 0, 15, 2.8); g.closePath(); g.fill();
+  g.fillStyle = "#93c5fd"; for (let i = 0; i < 6; i++) { g.fillRect(-12 + i * 4, -3.9, 2, 1.1); g.fillRect(-12 + i * 4, 2.8, 2, 1.1); }
+}
+const ART = { bike: drawBikeArt, taxi: drawTaxiArt, bus: drawBusArt, train: drawTrainArt, plane: drawPlaneArt };
+const ART_LEN = { bike: 26, taxi: 40, bus: 60, train: 84, plane: 62 };
+const iconCache = {};
+function iconURL(type) {
+  if (iconCache[type]) return iconCache[type];
+  const c = document.createElement("canvas"); c.width = 124; c.height = 88;
+  const g = c.getContext("2d"); g.translate(62, 44);
+  const k = Math.min(Math.min(112 / ART_LEN[type], 78 / (type === "plane" ? 56 : 24)), 2.6);
+  g.scale(k, k); g.textAlign = "center"; g.textBaseline = "middle";
+  ART[type](g, BASE_COL[type]);
+  return (iconCache[type] = c.toDataURL());
+}
+
+/* ============================ STATE ============================ */
+let G = null, nextVid = 1, floaters = [];
+let buckets = new Array(20).fill(0), bucketT = 0, incomeRate = 0, runSecs = 0;
+let activeTab = "fleet", fleetFilter = "all";
+
+const resetStops = () => ALL_STOPS.forEach(s => { s.occ = 0; s.own = {}; });
+const releaseStops = v => ALL_STOPS.forEach(s => { if (s.occ === v.id) s.occ = 0; if (s.own) delete s.own[v.id]; });
+function newGame(stars) {
+  resetStops();
+  G = { coins: 40, total: 0, vehicles: [], rushEnd: 0, rushReadyAt: 0, lastSeen: Date.now(), rate: 0, stars: stars || 0, life: 0, runT: 0 };
+  addVehicle("bike");
+}
+// Prestige: every plane bought and fully upgraded, at least one maxed train, and nothing left half-finished
+const canPrestige = () => ownedCount("plane") >= MAXV && maxedCount("train") >= 1 && G.vehicles.every(isMaxed);
+function doPrestige() {
+  if (!canPrestige()) return;
+  if (!confirm(`Prestige now?\n\nYour fleet and coins reset. You earn ⭐ ${G.stars + 1}: all income ×${(1 + 0.5 * (G.stars + 1)).toFixed(1)} forever.`)) return;
+  const stars = G.stars + 1, life = (G.life || 0) + G.total;
+  nextVid = 1; newGame(stars); G.life = life;
+  const v0 = G.vehicles[0]; centerOn(v0.x, v0.y); fleetFilter = "all"; setTab("fleet"); updateHeader(); save();
+  toast(`⭐ Prestige ${stars}! Income is now ×${starMult().toFixed(1)}`);
+}
+function makeVeh(type, lv, earned, trips, id) {
+  const v = { id: id || nextVid++, type, lv: Object.assign({ seats: 0, fuel: 0, maint: 0, speed: 0, over: 0 }, lv || {}), earned: earned || 0, trips: trips || 0 };
+  initRuntime(v); return v;
+}
+function addVehicle(type) { const v = makeVeh(type); G.vehicles.push(v); return v; }
+function initRuntime(v) {
+  const T = TYPES[v.type];
+  v.state = "load"; v.timer = rand(0.2, 1.0); v.fuelLeft = tank(v); v.s = 0; v.path = null; v.dx = 1; v.dy = 0; v.p = 0;
+  v.spd = 0; v.free = 0; v.blockT = 0;
+  // spawn on a spot nobody is standing on, so vehicles never start on top of each other
+  const crowded = (x, y) => G.vehicles.some(o => o !== v && Math.hypot(o.x - x, o.y - y) < 95);
+  if (T.mode === "road") {
+    const pool = v.type === "bus" ? BUS_NODES : NODES, free = pool.filter(n => !n.occ && !Object.keys(n.own).length && !crowded(n.x, n.y));
+    const n = pick(free.length ? free : pool.filter(n => !n.occ).length ? pool.filter(n => !n.occ) : pool); v.node = n; v.x = n.x; v.y = n.y; n.occ = v.id; n.own[v.id] = "t";
+  } else if (T.mode === "rail") {
+    const all = STATIONS.map((s, i) => i), idx = all.filter(i => !STATIONS[i].occ && !crowded(STATIONS[i].x, STATIONS[i].y));
+    v.st = pick(idx.length ? idx : all.filter(i => !STATIONS[i].occ).length ? all.filter(i => !STATIONS[i].occ) : all);
+    const a = LOOP.at(STATION_DIST[v.st]); v.x = a.x; v.y = a.y; v.dx = a.dx; v.dy = a.dy; STATIONS[v.st].occ = v.id;
+  } else {
+    const all = AIRPORTS.map((a, i) => i), idx = all.filter(i => !AIRPORTS[i].occ);
+    v.ap = pick(idx.length ? idx : all); AIRPORTS[v.ap].occ = v.id; const a = AIRPORTS[v.ap]; v.x = a.x; v.y = a.y;
+  }
+  v.ang = Math.atan2(v.dy, v.dx);
+  updatePos(v, 0);
+}
+// intersections along a route: where it passes straight through ('h'/'v') or stops/turns ('t' = needs the whole box)
+function crossings(pts) {
+  const out = []; let acc = 0;
+  const add = (x, y, s, type) => { const nd = INTERS.get(x + "," + y); if (nd) out.push({ s, node: nd, type, done: false }); };
+  add(pts[0].x, pts[0].y, 0, "t");
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1], L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 0.5) continue;
+    const horiz = Math.abs(b.y - a.y) < 0.5, grid = horiz ? XS : YS;
+    for (const g of grid) { const t = horiz ? (g - a.x) * Math.sign(b.x - a.x) : (g - a.y) * Math.sign(b.y - a.y); if (t > 1 && t < L - 1) add(horiz ? g : a.x, horiz ? a.y : g, acc + t, horiz ? "h" : "v"); }
+    acc += L;
+    if (i < pts.length - 2) add(b.x, b.y, acc, "t");
+  }
+  const e = pts[pts.length - 1]; add(e.x, e.y, acc, "t");
+  return out.sort((p, q) => p.s - q.s);
+}
+// smooth heading + drawn position (lane offset follows the heading, so turns are smooth)
+function updatePos(v, dt) {
+  const T = TYPES[v.type], tg = Math.atan2(v.dy, v.dx);
+  let d = tg - v.ang; d = Math.atan2(Math.sin(d), Math.cos(d));
+  const old = v.ang;
+  v.ang += dt ? clamp(d, -14 * dt, 14 * dt) : d;
+  v.px = v.x - Math.sin(v.ang) * T.lane; v.py = v.y + Math.cos(v.ang) * T.lane;
+  if (dt && T.mode !== "air" && hitsAny(v, { px: v.px, py: v.py, ang: v.ang, d: dimsOf(v) })) {   // don't swing into a neighbour
+    v.ang = old; v.px = v.x - Math.sin(old) * T.lane; v.py = v.y + Math.cos(old) * T.lane;
+  }
+}
+const ART_HALFW = { bike: 7, taxi: 9.4, bus: 10.4, train: 8, plane: 26 };
+const dimsOf = v => ({ l: ART_LEN[v.type] / 2 * TYPES[v.type].vs, w: ART_HALFW[v.type] * TYPES[v.type].vs });
+// true when another vehicle is in the way (ahead of us, overlapping our lane)
+// is vehicle o inside v's path (in front of it, overlapping its lane, within braking distance)?
+function inPath(v, o) {
+  const c0 = Math.cos(v.ang), s0 = Math.sin(v.ang), rx = o.px - v.px, ry = o.py - v.py;
+  const f = rx * c0 + ry * s0; if (f <= 0) return false;
+  const me = dimsOf(v), od = dimsOf(o), oc = Math.cos(o.ang), os = Math.sin(o.ang);
+  const cc = Math.abs(c0 * oc + s0 * os), ss = Math.abs(c0 * os - s0 * oc), look = 14 + v.spd * 0.3;
+  if (f > me.l + cc * od.l + ss * od.w + look) return false;
+  return Math.abs(-rx * s0 + ry * c0) < me.w + ss * od.l + cc * od.w - 3;
+}
+// oriented-box overlap (separating axis); pad = extra clearance in px
+function boxHit(a, b, pad) {
+  const dx = b.px - a.px, dy = b.py - a.py;
+  const axes = [[Math.cos(a.ang), Math.sin(a.ang)], [-Math.sin(a.ang), Math.cos(a.ang)], [Math.cos(b.ang), Math.sin(b.ang)], [-Math.sin(b.ang), Math.cos(b.ang)]];
+  for (const [ux, uy] of axes) {
+    const ra = a.d.l * Math.abs(Math.cos(a.ang) * ux + Math.sin(a.ang) * uy) + a.d.w * Math.abs(-Math.sin(a.ang) * ux + Math.cos(a.ang) * uy);
+    const rb = b.d.l * Math.abs(Math.cos(b.ang) * ux + Math.sin(b.ang) * uy) + b.d.w * Math.abs(-Math.sin(b.ang) * ux + Math.cos(b.ang) * uy);
+    if (ra + rb + pad <= Math.abs(dx * ux + dy * uy)) return false;
+  }
+  return true;
+}
+// only a flyover separates levels: one vehicle on the raised road, the other on the road passing underneath
+function otherLevel(a, b) {
+  for (const op of OVERPASSES) {
+    if (Math.abs(a.x - op.x) > 90 || Math.abs(b.x - op.x) > 90 || Math.abs(a.y - op.y) > 90 || Math.abs(b.y - op.y) > 90) continue;
+    const up = u => u.x === op.x && Math.abs(u.dy) > 0.5, under = u => u.y === op.y && Math.abs(u.dx) > 0.5;
+    if ((up(a) && under(b)) || (up(b) && under(a))) return true;
+  }
+  return false;
+}
+// would v at cand overlap a vehicle it isn't already overlapping (same mode, same level)?
+function hitsAny(v, cand) {
+  const T = TYPES[v.type], vd = onDeck(v), cur = { px: v.px, py: v.py, ang: v.ang, d: cand.d };
+  for (const o of G.vehicles) {
+    if (o === v || o.type === "plane" || TYPES[o.type].mode !== T.mode) continue;
+    if (Math.abs(o.px - cand.px) > 170 || Math.abs(o.py - cand.py) > 170) continue;
+    if (otherLevel(v, o)) continue;
+    const ob = { px: o.px, py: o.py, ang: o.ang, d: dimsOf(o) };
+    if (!boxHit(cand, ob, 3)) continue;
+    if (!boxHit(cur, ob, 3) || Math.hypot(cand.px - ob.px, cand.py - ob.py) < Math.hypot(cur.px - ob.px, cur.py - ob.py) - 0.01) return true;
+  }
+  return false;
+}
+function blocked(v) {
+  const T = TYPES[v.type], vd = onDeck(v), c0 = Math.cos(v.ang), s0 = Math.sin(v.ang);
+  for (const o of G.vehicles) {
+    if (o === v || o.type === "plane" || TYPES[o.type].mode !== T.mode) continue;
+    if (Math.abs(o.px - v.px) > 170 || Math.abs(o.py - v.py) > 170) continue;
+    if (otherLevel(v, o)) continue;                       // different level (flyover)
+    if (!inPath(v, o)) continue;
+    if (o.state === "go") {
+      const dot = c0 * Math.cos(o.ang) + s0 * Math.sin(o.ang);
+      // crossing / turning / oncoming-in-my-lane: if we both see each other, the lower id goes first
+      if (dot <= 0.5 && o.id > v.id && inPath(o, v)) continue;
+    }
+    return true;
+  }
+  return false;
+}
+
+/* ============================ STATS ============================ */
+const seatsEff = v => Math.round(TYPES[v.type].seats * (1 + 0.5 * v.lv.seats));
+const mult = v => Math.pow(2, v.lv.over);
+const speedEff = v => TYPES[v.type].speed * (1 + 0.1 * v.lv.speed) * (1 + 0.04 * v.lv.over);
+const isMaxed = v => UPG_KEYS.every(k => v.lv[k] >= UPG[k].max);
+const starMult = () => 1 + 0.5 * (G.stars || 0);          // permanent bonus from prestige
+const tank = v => 5 + 2 * v.lv.fuel;
+const refuelT = v => 3.5 / (1 + 0.2 * v.lv.fuel);
+const breakP = v => 0.06 * Math.pow(0.78, v.lv.maint);
+const repairT = v => 3.5 / (1 + 0.15 * v.lv.maint);
+const rushMult = () => Date.now() < G.rushEnd ? 2 : 1;
+function upgCost(v, k) {
+  const T = TYPES[v.type], U = UPG[k];
+  const base = k === "over" ? T.val * U.k * 0.6 : Math.max(8, T.val * 0.2 * U.k);
+  return Math.ceil(base * Math.pow(U.g, v.lv[k]));
+}
+const ownedCount = type => G.vehicles.filter(v => v.type === type).length;
+const buyCost = type => { const T = TYPES[type]; return Math.ceil(T.cost * Math.pow(type === "plane" ? 1.4 : 1.2, ownedCount(type))); };
+const maxedCount = type => G.vehicles.filter(v => v.type === type && isMaxed(v)).length;
+// returns { ok, label, sub } describing the shop button state for a vehicle kind
+function shopState(type) {
+  const T = TYPES[type], have = ownedCount(type);
+  if (have >= MAXV) return { ok: false, label: "MAX", sub: have + "/" + MAXV };
+  if (T.merge) { const h = maxedCount(T.merge.from); return h >= T.merge.n ? { ok: true, label: "Merge " + T.merge.n + " → 1", sub: h + " maxed" } : { ok: false, label: "Need " + T.merge.n + " maxed", sub: h + "/" + T.merge.n + " " + TYPES[T.merge.from].name.split(" ")[1] + "s" }; }
+  const c = buyCost(type); return { ok: G.coins >= c, label: "$" + fmt(c), sub: have + "/" + MAXV };
+}
+
+/* ============================ SIMULATION ============================ */
+function pickDest(v) {
+  const T = TYPES[v.type]; v.s = 0;
+  if (T.mode === "road") {
+    const pool = v.type === "bus" ? BUS_NODES : NODES;
+    const okN = n => n !== v.node && !n.occ;                // a stop can only be used by one vehicle at a time
+    let c = pool.filter(n => okN(n) && Math.abs(n.x - v.node.x) + Math.abs(n.y - v.node.y) <= T.trip);
+    if (!c.length) c = pool.filter(okN);
+    if (!c.length) return false;
+    const b = pick(c), a = v.node, pts = [{ x: a.x, y: a.y }];
+    b.occ = v.id;
+    if (a.x !== b.x && a.y !== b.y) {
+      const c1 = { x: b.x, y: a.y }, c2 = { x: a.x, y: b.y };
+      const ok1 = !isOp(c1.x, c1.y), ok2 = !isOp(c2.x, c2.y);
+      pts.push(ok1 && ok2 ? (Math.random() < 0.5 ? c1 : c2) : ok1 ? c1 : ok2 ? c2 : c1);   // never turn on a flyover crossing
+    }
+    pts.push({ x: b.x, y: b.y });
+    v.path = polyPath(pts); v.dest = b; v.cross = crossings(pts);
+  } else if (T.mode === "rail") {
+    const n = STATIONS.length, L = LOOP.len, s0 = STATION_DIST[v.st];
+    const opts = [(v.st + 1) % n, (v.st + 2) % n].filter(i => !STATIONS[i].occ);
+    if (!opts.length) return false;
+    const nx = pick(opts); STATIONS[nx].occ = v.id;
+    const ds = (STATION_DIST[nx] - s0 + L) % L || L;
+    v.path = { len: ds, at: s => LOOP.at((s0 + s) % L) }; v.dest = nx;
+  } else {
+    const free = AIRPORTS.map((a, i) => i).filter(i => i !== v.ap && !AIRPORTS[i].occ);
+    if (!free.length) return false;                         // every other airport is busy: wait on the apron
+    const nx = pick(free); AIRPORTS[nx].occ = v.id;
+    v.path = null;
+    const a = AIRPORTS[v.ap], b = AIRPORTS[nx], len = Math.hypot(b.x - a.x, b.y - a.y);
+    v.path = { len, at: s => ({ x: a.x + (b.x - a.x) * s / len, y: a.y + (b.y - a.y) * s / len, dx: (b.x - a.x) / len, dy: (b.y - a.y) / len }) };
+    v.dest = nx;
+  }
+  const h = v.path.at(0); v.dx = h.dx; v.dy = h.dy;
+  return true;
+}
+function arrive(v) {
+  const T = TYPES[v.type];
+  if (T.mode === "road") v.node = v.dest; else if (T.mode === "rail") v.st = v.dest; else v.ap = v.dest;
+  const f = clamp(0.6 + v.path.len / 350, 0.6, 2.5);
+  const inc = seatsEff(v) * T.fare * T.pay * mult(v) * f * rushMult() * starMult();
+  earn(inc); v.earned += inc; v.trips++;
+  floaters.push({ x: v.x, y: v.y - 30, t: 0, txt: "+" + fmt(inc) });
+  if (floaters.length > 50) floaters.shift();
+  v.state = "drop"; v.timer = 0.35; v.p = 0; v.spd = 0;
+  const st = stopOf(v), n = Math.min(6, seatsEff(v));
+  for (let i = 0; i < n; i++) addWalker(v.px + rand(-8, 8), v.py + rand(-8, 8), st.spot.x + rand(-14, 14), st.spot.y + rand(-12, 12) + 8, 0.9 + i * 0.05, true);
+}
+function addWalker(x0, y0, x1, y1, dur, leaving) {
+  walkers.push({ x0, y0, x1, y1, t: 0, dur, col: pick(PAX_COLS), leaving });
+  if (walkers.length > 140) walkers.shift();
+}
+function setLoad(v, t) {
+  v.state = "load"; v.timer = t;
+  v.planned = pickDest(v);        // choose the next trip now, so the vehicle turns to face its route while boarding
+  const st = stopOf(v), n = Math.min(6, seatsEff(v));
+  st.pax = Math.max(0, st.pax - n);
+  for (let i = 0; i < n; i++) addWalker(st.spot.x + rand(-14, 14), st.spot.y + rand(-10, 10), v.px + rand(-6, 6), v.py + rand(-6, 6), Math.max(0.35, t * 0.85), false);
+}
+function earn(a) { G.coins += a; G.total += a; buckets[bucketT] += a; }
+function stepVeh(v, dt) {
+  switch (v.state) {
+    case "load":
+      v.timer -= dt;
+      if (v.timer <= 0) {
+        if (v.planned || pickDest(v)) { v.planned = false; v.state = "go"; v.spd = 0; stopOf(v).occ = 0; }
+        else v.timer = 0.4;
+      }
+      break;
+    case "go": {
+      const stop = TYPES[v.type].mode !== "air" && v.free <= 0 && blocked(v);
+      if (v.free > 0) v.free -= dt;
+      if (stop) { v.blockT += dt; if (v.blockT > 10) { v.free = 1.5; v.blockT = 0; v.breaks = (v.breaks || 0) + 1; } } else v.blockT = 0;   // gridlock breaker
+      let tgt = stop ? 0 : speedEff(v);
+      if (TYPES[v.type].mode === "road" && v.cross) {          // intersection right-of-way
+        const ml = dimsOf(v).l, R = RH + 13, brake = v.spd * v.spd / 2200 + 6;   // stop line sits R before the crossing centre
+        for (const c of v.cross) {
+          if (c.done) continue;
+          if (c.node.own[v.id]) { if (v.s - ml > c.s + RH) { delete c.node.own[v.id]; c.done = true; } continue; }
+          const d = (c.s - R) - (v.s + ml);
+          if (d > brake + 12) break;
+          const ok = v.free > 0 || Object.keys(c.node.own).every(k => c.type !== "t" && c.node.own[k] === c.type);
+          if (ok) c.node.own[v.id] = c.type;
+          else { tgt = Math.min(tgt, Math.sqrt(2 * 900 * Math.max(0, d - 1))); break; }   // creep up to the stop line and wait
+        }
+      }
+      v.spd = tgt > v.spd ? Math.min(tgt, v.spd + 600 * dt) : Math.max(tgt, v.spd - 1100 * dt);
+      if (TYPES[v.type].mode !== "air" && v.spd > 0) {          // hard guarantee: never step into another vehicle
+        const ns = Math.min(v.s + v.spd * dt, v.path.len), a = v.path.at(ns), L = TYPES[v.type].lane;
+        const cand = { px: a.x - Math.sin(v.ang) * L, py: a.y + Math.cos(v.ang) * L, ang: v.ang, d: dimsOf(v) };
+        if (hitsAny(v, cand)) {
+          v.spd = 0; v.gridT = (v.gridT || 0) + dt;
+          if (v.gridT > 7) {                                       // deadlocked at a junction: re-park on a free stop
+            if (v.cross) v.cross.forEach(c => delete c.node.own[v.id]);
+            releaseStops(v); puffs.push({ x: v.x, y: v.y, t: 0 }); v.cross = null; v.gridT = 0; initRuntime(v);
+            puffs.push({ x: v.x, y: v.y, t: 0 });
+          }
+          return;
+        }
+      }
+      v.gridT = 0;
+      v.s += v.spd * dt;
+      if (v.s >= v.path.len) { const e = v.path.at(v.path.len); v.x = e.x; v.y = e.y; arrive(v); }
+      else { const a = v.path.at(v.s); v.x = a.x; v.y = a.y; v.dx = a.dx; v.dy = a.dy; v.p = v.s / v.path.len; }
+      { const L = TYPES[v.type].lane; v.px = v.x - Math.sin(v.ang) * L; v.py = v.y + Math.cos(v.ang) * L; }   // later vehicles this tick see the new spot
+      break;
+    }
+    case "drop":
+      v.timer -= dt;
+      if (v.timer <= 0) {
+        v.fuelLeft--;
+        if (Math.random() < breakP(v)) { v.state = "repair"; v.timer = repairT(v); }
+        else if (v.fuelLeft <= 0) { v.state = "refuel"; v.timer = refuelT(v); }
+        else setLoad(v, 0.55);
+      }
+      break;
+    case "repair":
+      v.timer -= dt;
+      if (v.timer <= 0) { if (v.fuelLeft <= 0) { v.state = "refuel"; v.timer = refuelT(v); } else setLoad(v, 0.5); }
+      break;
+    case "refuel":
+      v.timer -= dt;
+      if (v.timer <= 0) { v.fuelLeft = tank(v); setLoad(v, 0.5); }
+      break;
+  }
+}
+const STATE_TXT = { load: "Boarding", go: "En route", drop: "Dropping off", repair: "Repairing", refuel: "Refuelling" };
+function tick(dt) {
+  for (const v of G.vehicles) updatePos(v, dt);
+  for (const v of G.vehicles) stepVeh(v, dt);
+  for (const f of floaters) f.t += dt;
+  floaters = floaters.filter(f => f.t < 1.4);
+  for (const w of walkers) w.t += dt;
+  walkers = walkers.filter(w => w.t < w.dur);
+  for (const p of puffs) p.t += dt;
+  puffs = puffs.filter(p => p.t < 0.7);
+  for (const s of ALL_STOPS) { s.pt += dt; if (s.pt >= 0.8) { s.pt = 0; if (s.pax < 6) s.pax++; } }
+}
+
+/* ============================ CAMERA ============================ */
+const cv = $("#cv"), ctx = cv.getContext("2d");
+let cvW = 300, cvH = 400, dpr = 1;
+const cam = { l: 0, t: 0, z: 1 };
+const zMin = () => Math.max(cvW / W, cvH / H);
+const zMax = () => Math.max(zMin() * 1.6, cvW / 560 * 1.7);
+const zDefault = () => clamp(cvW / 560, zMin(), zMax());
+function clampCam() {
+  cam.z = clamp(cam.z, zMin(), zMax());
+  cam.l = clamp(cam.l, 0, Math.max(0, W - cvW / cam.z));
+  cam.t = clamp(cam.t, 0, Math.max(0, H - cvH / cam.z));
+}
+function zoomAt(sx, sy, nz) {
+  const wx = cam.l + sx / cam.z, wy = cam.t + sy / cam.z;
+  cam.z = clamp(nz, zMin(), zMax());
+  cam.l = wx - sx / cam.z; cam.t = wy - sy / cam.z; clampCam();
+}
+function centerOn(x, y) { cam.l = x - cvW / cam.z / 2; cam.t = y - cvH / cam.z / 2; clampCam(); }
+const ptrs = new Map(); let lastPinch = 0, moved = 0;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastPinch = 0; moved = 0; hideHint(); });
+cv.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId); if (!p) return;
+  const rect = cv.getBoundingClientRect();
+  if (ptrs.size === 1) { cam.l -= (e.clientX - p.x) / cam.z; cam.t -= (e.clientY - p.y) / cam.z; clampCam(); }
+  else if (ptrs.size === 2) {
+    p.x = e.clientX; p.y = e.clientY;
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastPinch) zoomAt((a.x + b.x) / 2 - rect.left, (a.y + b.y) / 2 - rect.top, cam.z * d / lastPinch);
+    lastPinch = d;
+  }
+  p.x = e.clientX; p.y = e.clientY;
+});
+const endPtr = e => { ptrs.delete(e.pointerId); lastPinch = 0; };
+cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, cam.z * (e.deltaY < 0 ? 1.18 : 1 / 1.18)); hideHint(); }, { passive: false });
+let hintHidden = false;
+function hideHint() { if (!hintHidden) { hintHidden = true; $("#hint").style.opacity = 0; } }
+setTimeout(hideHint, 7000);
+$("#zoomBtn").onclick = () => {
+  const cx = cam.l + cvW / cam.z / 2, cy = cam.t + cvH / cam.z / 2;
+  cam.z = cam.z > zDefault() * 0.9 ? zMin() : zDefault(); centerOn(cx, cy);
+  if (cam.z === zMin()) clampCam();
+};
+
+/* ============================ RENDERING ============================ */
+const SS = 1.6;                 // static layer resolution
+let staticLayer = null;
+function resize() {
+  const app = $("#app"), wrapW = app.clientWidth;
+  const hudH = document.querySelector(".hud").offsetHeight, navH = document.querySelector(".nav").offsetHeight;
+  const goalH = document.querySelector(".goal").offsetHeight;
+  const ch = Math.max(240, app.clientHeight - hudH - goalH - navH - 250);
+  const oldCx = cam.l + cvW / cam.z / 2, oldCy = cam.t + cvH / cam.z / 2, hadCam = cvW > 300;
+  cvW = wrapW; cvH = ch; dpr = Math.min(2.5, window.devicePixelRatio || 1);
+  cv.style.width = cvW + "px"; cv.style.height = cvH + "px";
+  cv.width = Math.round(cvW * dpr); cv.height = Math.round(cvH * dpr);
+  if (!hadCam) { cam.z = zDefault(); const v0 = G.vehicles[0]; centerOn(v0 ? v0.x : W / 2, v0 ? v0.y : H / 2); }
+  else { centerOn(oldCx, oldCy); }
+  clampCam();
+}
+window.addEventListener("resize", resize);
+
+function buildStatic() {
+  const c = document.createElement("canvas"); c.width = Math.round(W * SS); c.height = Math.round(H * SS);
+  const g = c.getContext("2d"); g.scale(SS, SS);
+  const r = mulberry(77);
+  g.fillStyle = "#d9d4c4"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "#a9cf93"; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14); g.fillRect(0, 0, 14, H); g.fillRect(W - 14, 0, 14, H);
+  // river
+  g.fillStyle = "#c9dcb0"; g.fillRect(0, RIVER_T - 8, W, RIVER_B - RIVER_T + 16);
+  const wg = g.createLinearGradient(0, RIVER_T, 0, RIVER_B); wg.addColorStop(0, "#5aaee3"); wg.addColorStop(.5, "#3f95d1"); wg.addColorStop(1, "#5aaee3");
+  g.fillStyle = wg; g.fillRect(0, RIVER_T, W, RIVER_B - RIVER_T);
+  g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; g.lineCap = "round";
+  for (let i = 0; i < 90; i++) { const x = r() * W, y = RIVER_T + 8 + r() * (RIVER_B - RIVER_T - 16); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 8, y - 3, x + 16, y); g.stroke(); }
+  // districts
+  const regions = [];
+  for (const cx of [190, 370, 550, 730, 910]) for (let rI = 0; rI < 9; rI++) { if (rI === 4) continue; const cy = 175 + 150 * rI; regions.push([cx - 58, cy - 44, cx + 58, cy + 44, cx, cy]); }
+  regions.push([40, 42, 1080, 66], [40, 104, 66, 716], [40, 836, 66, 1460], [1046, 104, 1080, 716], [1046, 836, 1080, 1460]);
+  const pal = ["#c9b8a4", "#b8c4d6", "#d6b8b8", "#c4d6b8", "#d6cfa8", "#b9b9c9", "#e0c9a6"];
+  for (const rg of regions) {
+    const [x0, y0, x1, y1, cx, cy] = rg;
+    if (cx !== undefined && AIRPORTS.some(a => a.x === cx && a.y === cy)) { drawAirport(g, cx, cy); continue; }
+    if (cx !== undefined && r() < 0.2) { drawPark(g, x0, y0, x1, y1, r); continue; }
+    const cw = 34, ch = 28;
+    for (let x = x0; x + cw <= x1 + 1; x += cw + 4) for (let y = y0; y + ch <= y1 + 1; y += ch + 4) {
+      if (r() < 0.2) continue;
+      const w = cw - r() * 8, h = ch - r() * 7, hh = 4 + r() * 12, col = pal[(r() * pal.length) | 0];
+      g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + 3, y + 3, w, h);
+      g.fillStyle = shade(col, -35); g.fillRect(x, y + hh * 0.25, w, h);
+      g.fillStyle = col; g.fillRect(x, y, w, h - hh * 0.15);
+      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x + 4, y + 4, w * .35, h * .25);
+    }
+  }
+  // bridge shadows on the water
+  g.fillStyle = "rgba(0,30,60,.3)";
+  for (const x of XS) g.fillRect(x - RH - 3 + 7, 700 + 9, ROAD_W + 6, 150);
+  for (const x of [28, 1092]) g.fillRect(x - 16 + 7, RIVER_T - 22 + 9, 32, RIVER_B - RIVER_T + 44);
+  // roads
+  const roads = () => { g.beginPath(); XS.forEach(x => { g.moveTo(x, 80); g.lineTo(x, 1470); }); YS.forEach(y => { g.moveTo(80, y); g.lineTo(1040, y); }); };
+  g.lineCap = "butt";
+  g.strokeStyle = "#4a5160"; g.lineWidth = ROAD_W; roads(); g.stroke();
+  g.strokeStyle = "#e7e3d0"; g.lineWidth = 2; g.setLineDash([10, 10]); roads(); g.stroke(); g.setLineDash([]);
+  // road bridges over the river: parapets + lamp posts + piers
+  for (const x of XS) {
+    g.fillStyle = "#6b7280"; g.fillRect(x - RH - 3, 700, ROAD_W + 6, 150);
+    g.fillStyle = "#4a5160"; g.fillRect(x - RH, 700, ROAD_W, 150);
+    g.strokeStyle = "#e7e3d0"; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(x, 700); g.lineTo(x, 850); g.stroke(); g.setLineDash([]);
+    g.fillStyle = "#e5e7eb"; g.fillRect(x - RH - 4, 700, 4, 150); g.fillRect(x + RH, 700, 4, 150);
+    for (let y = 718; y < 850; y += 30) { g.fillStyle = "#374151"; g.fillRect(x - RH - 8, y, 5, 3); g.fillRect(x + RH + 3, y, 5, 3); g.fillStyle = "#fde68a"; g.beginPath(); g.arc(x - RH - 8, y + 1.5, 3, 0, 7); g.arc(x + RH + 8, y + 1.5, 3, 0, 7); g.fill(); }
+  }
+  // rail loop (+ viaduct over the river)
+  for (const x of [28, 1092]) { g.fillStyle = "#6b7280"; g.fillRect(x - 17, RIVER_T - 22, 34, RIVER_B - RIVER_T + 44); g.fillStyle = "#9ca3af"; g.fillRect(x - 14, RIVER_T - 22, 28, RIVER_B - RIVER_T + 44); }
+  const loop = () => { g.beginPath(); LOOP_PTS.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); };
+  g.strokeStyle = "#8d8577"; g.lineWidth = 24; loop(); g.stroke();
+  g.strokeStyle = "#5c5448"; g.lineWidth = 20; g.setLineDash([3, 6]); loop(); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = "#e4e4e7"; g.lineWidth = 1.6; loop(); g.stroke();
+  for (const x of [28, 1092]) { g.fillStyle = "#e5e7eb"; g.fillRect(x - 15, RIVER_T - 22, 3, RIVER_B - RIVER_T + 44); g.fillRect(x + 12, RIVER_T - 22, 3, RIVER_B - RIVER_T + 44); }
+  // sidewalk patches + stations + bus shelters
+  for (const n of NODES) { g.fillStyle = "#cfc9b8"; rr(g, n.spot.x - 22, n.spot.y - 16, 44, 32, 6); g.fill(); }
+  for (const s of STATIONS) {
+    g.save(); g.translate(s.x, s.y); g.rotate(Math.atan2(s.dy, s.dx));
+    g.fillStyle = "#9ca3af"; g.fillRect(-34, 14, 68, 34);
+    g.fillStyle = "#e11d48"; rr(g, -30, 38, 60, 12, 3); g.fill();
+    g.fillStyle = "#fff"; g.fillRect(-26, 41, 52, 6); g.fillStyle = "#e11d48"; g.fillRect(-4, 41, 8, 6);
+    g.restore();
+  }
+  for (const n of BUS_NODES) {
+    g.fillStyle = "rgba(0,0,0,.2)"; g.fillRect(n.x + 33, n.y - 62, 24, 12);
+    g.fillStyle = "#2563eb"; rr(g, n.x + 31, n.y - 65, 24, 12, 3); g.fill();
+    g.fillStyle = "#bfdbfe"; g.fillRect(n.x + 35, n.y - 61, 16, 5);
+  }
+  staticLayer = c;
+}
+function drawPark(g, x0, y0, x1, y1, r) {
+  g.fillStyle = "#8fc47a"; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (let i = 0; i < 14; i++) { const x = x0 + 8 + r() * (x1 - x0 - 16), y = y0 + 8 + r() * (y1 - y0 - 16); g.fillStyle = "rgba(0,0,0,.15)"; g.beginPath(); g.arc(x + 2, y + 2, 7, 0, 7); g.fill(); g.fillStyle = r() < .5 ? "#3f8f4e" : "#5aa65a"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill(); }
+}
+function drawAirport(g, cx, cy) {
+  g.fillStyle = "#b9c7a8"; g.fillRect(cx - 60, cy - 47, 120, 94);
+  g.fillStyle = "#3b4150"; g.fillRect(cx - 58, cy - 9, 116, 18);
+  g.strokeStyle = "#fff"; g.lineWidth = 2; g.setLineDash([8, 8]); g.beginPath(); g.moveTo(cx - 54, cy); g.lineTo(cx + 54, cy); g.stroke(); g.setLineDash([]);
+  g.fillStyle = "#64748b"; rr(g, cx - 38, cy - 46, 76, 24, 4); g.fill();
+  g.fillStyle = "#cbd5e1"; rr(g, cx - 34, cy - 43, 68, 12, 3); g.fill();
+  g.fillStyle = "#38bdf8"; for (let i = 0; i < 7; i++) g.fillRect(cx - 30 + i * 9, cy - 41, 6, 6);
+  g.fillStyle = "#ef4444"; g.fillRect(cx + 34, cy - 47, 3, 10);
+  g.fillStyle = "#475569"; g.font = "bold 10px sans-serif"; g.textAlign = "center"; g.fillText("AIRPORT", cx, cy + 36);
+}
+// Flyover decks: drawn over the vehicles driving on the road underneath
+function drawOverpasses() {
+  for (const o of OVERPASSES) {
+    // dark underpass mouths on the road passing beneath
+    const hw = RH + 4;
+    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(o.x - hw - 9, o.y - RH, 9, ROAD_W); ctx.fillRect(o.x + hw, o.y - RH, 9, ROAD_W);
+    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(o.x - hw, o.y - RH, hw * 2, ROAD_W);
+    // deck shadow, deck, parapets, centre line
+    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(o.x - RH + 8, o.y - 82 + 8, ROAD_W, 164);
+    ctx.fillStyle = "#6b7280"; ctx.fillRect(o.x - hw, o.y - 82, hw * 2, 164);
+    ctx.fillStyle = "#4a5160"; ctx.fillRect(o.x - RH, o.y - 82, ROAD_W, 164);
+    ctx.strokeStyle = "#e7e3d0"; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(o.x, o.y - 82); ctx.lineTo(o.x, o.y + 82); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#e5e7eb"; ctx.fillRect(o.x - hw, o.y - 82, 5, 164); ctx.fillRect(o.x + hw - 5, o.y - 82, 5, 164);
+    ctx.fillStyle = "#fde68a"; for (const dy of [-66, -22, 22, 66]) { ctx.beginPath(); ctx.arc(o.x - hw - 3, o.y + dy, 3.2, 0, 7); ctx.arc(o.x + hw + 3, o.y + dy, 3.2, 0, 7); ctx.fill(); }
+    // ramp ends (darker = descending)
+    const gr = ctx.createLinearGradient(0, o.y - 82, 0, o.y - 46); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(o.x - RH, o.y - 82, ROAD_W, 36);
+    const gr2 = ctx.createLinearGradient(0, o.y + 82, 0, o.y + 46); gr2.addColorStop(0, "rgba(0,0,0,.35)"); gr2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr2; ctx.fillRect(o.x - RH, o.y + 46, ROAD_W, 36);
+  }
+}
+// Is this vehicle currently up on a bridge or flyover?
+function onDeck(v) {
+  const T = TYPES[v.type];
+  if (T.mode === "air" || Math.abs(v.dy) < 0.5) return false;
+  if (v.y > RIVER_T && v.y < RIVER_B) return true;
+  if (T.mode === "road") for (const o of OVERPASSES) if (v.x === o.x && Math.abs(v.y - o.y) < 78) return true;
+  return false;
+}
+function drawVeh(v) {
+  const T = TYPES[v.type], lift = onDeck(v);
+  const x = v.px, y = v.py;
+  let k = T.vs, fly = 0;
+  if (v.type === "plane" && v.state === "go") { fly = Math.sin(Math.PI * v.p); k *= 1 + 0.55 * fly; }
+  if (lift) k *= 1.06;
+  const ang = v.ang, so = lift ? 9 : 2;
+  ctx.save(); ctx.translate(x + 8 * fly + so, y + 14 * fly + so); ctx.rotate(ang); ctx.scale(k, k);
+  ctx.globalAlpha = 0.28 - 0.1 * fly; ctx.fillStyle = "#000";
+  if (v.type === "plane") { ctx.beginPath(); ctx.ellipse(0, 0, 28, 5, 0, 0, 7); ctx.moveTo(-8, -24); ctx.lineTo(8, 0); ctx.lineTo(-8, 24); ctx.fill(); }
+  else { const L = ART_LEN[v.type] / 2; rr(ctx, -L, -9, L * 2, 18, 5); ctx.fill(); }
+  ctx.restore();
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.scale(k, k);
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ART[v.type](ctx, livery(v.type, v.lv.over));
+  ctx.restore();
+  if (v.state === "repair" || v.state === "refuel") {
+    const bx = x, by = y - 34;
+    ctx.fillStyle = v.state === "repair" ? "#ef4444" : "#3b82f6";
+    ctx.beginPath(); ctx.arc(bx, by, 9, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(v.state === "repair" ? "!" : "F", bx, by + 0.5);
+  }
+}
+function drawPerson(x, y, col, a) {
+  ctx.globalAlpha = a;
+  ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x, y + 5, 4.5, 2, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = col; rr(ctx, x - 3.5, y - 3, 7, 8, 2); ctx.fill();
+  ctx.fillStyle = "#f2c79b"; ctx.beginPath(); ctx.arc(x, y - 6, 3.4, 0, 7); ctx.fill();
+  ctx.fillStyle = "#3b2a20"; ctx.beginPath(); ctx.arc(x, y - 7, 3.4, Math.PI, 0); ctx.fill();
+  ctx.globalAlpha = 1;
+}
+function drawCrowds(vl, vt, vr, vb) {
+  for (const s of ALL_STOPS) {
+    if (s.x < vl - 80 || s.x > vr + 80 || s.y < vt - 80 || s.y > vb + 80) continue;
+    for (let i = 0; i < s.pax; i++) drawPerson(s.spot.x - 10 + (i % 3) * 10, s.spot.y - 6 + ((i / 3) | 0) * 11, PAX_COLS[(i + ((s.x + s.y) | 0)) % PAX_COLS.length], 1);
+  }
+  for (const w of walkers) {
+    const f = Math.min(1, w.t / w.dur), e = f * f * (3 - 2 * f), hop = Math.abs(Math.sin(f * 14)) * 2.5;
+    const a = w.leaving ? clamp(1.25 - f, 0, 1) : (f > 0.8 ? clamp((1 - f) * 5, 0, 1) : 1);
+    drawPerson(w.x0 + (w.x1 - w.x0) * e, w.y0 + (w.y1 - w.y0) * e - hop, w.col, a);
+  }
+}
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  const k = cam.z * dpr;
+  ctx.setTransform(k, 0, 0, k, -cam.l * k, -cam.t * k);
+  const vl = cam.l, vt = cam.t, vr = cam.l + cvW / cam.z, vb = cam.t + cvH / cam.z;
+  if (staticLayer) ctx.drawImage(staticLayer, 0, 0, W, H);
+  const inView = v => v.x > vl - 120 && v.x < vr + 120 && v.y > vt - 120 && v.y < vb + 120;
+  const vis = G.vehicles.filter(v => inView(v) && v.type !== "plane");
+  const low = vis.filter(v => !onDeck(v)).sort((a, b) => a.y - b.y), high = vis.filter(onDeck).sort((a, b) => a.y - b.y);
+  for (const v of low) drawVeh(v);
+  drawCrowds(vl, vt, vr, vb);
+  drawOverpasses();
+  for (const v of high) drawVeh(v);
+  for (const v of G.vehicles) if (v.type === "plane" && inView(v)) drawVeh(v);
+  for (const p of puffs) {
+    const f = p.t / 0.7; ctx.globalAlpha = 1 - f;
+    for (let i = 0; i < 6; i++) { const a = i * 1.047 + p.t, d = 10 + f * 34; ctx.fillStyle = i % 2 ? "#f8fafc" : "#cbd5e1"; ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, 9 * (1 - f * 0.5), 0, 7); ctx.fill(); }
+  }
+  ctx.globalAlpha = 1;
+  ctx.font = "bold 28px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const f of floaters) {
+    ctx.globalAlpha = clamp(1.4 - f.t, 0, 1);
+    ctx.lineWidth = 4; ctx.strokeStyle = "rgba(0,0,0,.65)"; ctx.strokeText(f.txt, f.x, f.y - f.t * 30);
+    ctx.fillStyle = "#fde047"; ctx.fillText(f.txt, f.x, f.y - f.t * 30);
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ============================ UI ============================ */
+const content = $("#content");
+function setTab(t) {
+  activeTab = t;
+  $("#tabFleet").classList.toggle("act", t === "fleet"); $("#tabShop").classList.toggle("act", t === "shop");
+  buildPanel(); content.scrollTop = 0;
+}
+$("#goal").onclick = e => setTab(e.currentTarget.dataset.tab || "fleet");
+$("#tabFleet").onclick = () => setTab("fleet");
+$("#tabShop").onclick = () => setTab("shop");
+function buildPanel() { activeTab === "fleet" ? buildFleet() : buildShop(); refreshUI(); }
+
+function costText(t) {
+  const T = TYPES[t];
+  if (T.merge) return `<span class="rec">Merge ${T.merge.n} fully upgraded ${TYPES[T.merge.from].name}s</span> (they leave the street)`;
+  return t === "plane" ? `<span class="rec">Costs coins</span> (+40% each)` : `<span class="rec">Costs coins</span>`;
+}
+function prestigeHTML() {
+  const stars = G.stars || 0;
+  return `<div class="card shopcard prest" id="prest"><div class="ci" style="font-size:34px;display:grid;place-items:center">⭐</div>
+    <div class="meta"><b>Prestige ${stars ? "(⭐ " + stars + " · ×" + starMult().toFixed(1) + ")" : ""}</b>
+    <small>Own 5 fully upgraded Jet Planes + a fully upgraded Metro Train, everything maxed. Restart with <span class="rec">+50% income forever</span>.</small>
+    <small id="prestReq"></small></div><button class="buy" id="prestBtn"></button></div>`;
+}
+function buildShop() {
+  let html = `<div class="rules">Max ${MAXV} of each vehicle. Only fully upgraded vehicles can merge: 4 bikes → taxi, 5 taxis → bus, 5 buses → train. One fresh taxi out-earns 5 maxed bikes! Jet Plane costs $10M.</div>`;
+  for (const t of TYPE_ORDER) {
+    const T = TYPES[t];
+    html += `<div class="card shopcard" data-type="${t}">
+      <img class="ci" src="${iconURL(t)}" alt="">
+      <div class="meta"><b>${T.name} <span class="own"></span></b><small>${costText(t)}</small>
+      <small>${T.seats} seats · $${T.fare}/seat</small><div class="bar"><i class="pf"></i></div></div>
+      <button class="buy"></button></div>`;
+  }
+  html += prestigeHTML();
+  content.innerHTML = html;
+  content.querySelectorAll(".buy").forEach(b => b.onclick = () => b.id === "prestBtn" ? doPrestige() : buyVehicle(b.closest(".card").dataset.type));
+}
+function buildFleet() {
+  const keep = content.scrollTop;
+  if (fleetFilter !== "all" && !ownedCount(fleetFilter)) fleetFilter = "all";
+  let html = `<div class="filters"><span class="chip ${fleetFilter === "all" ? "act" : ""}" data-f="all">All</span>`;
+  for (const t of TYPE_ORDER) if (ownedCount(t)) html += `<span class="chip ${fleetFilter === t ? "act" : ""}" data-f="${t}"><img src="${iconURL(t)}" alt="">${ownedCount(t)}/${MAXV}</span>`;
+  html += `<button class="bulk" id="bulk">⚡ Auto-upgrade</button></div>`;
+  const list = G.vehicles.filter(v => fleetFilter === "all" || v.type === fleetFilter);
+  for (const v of list) {
+    const T = TYPES[v.type];
+    html += `<div class="card" data-id="${v.id}">
+      <div class="ch"><img class="ci" src="${iconURL(v.type)}" alt=""><div><b>${T.name} #${v.id}</b><small class="st"></small></div>
+      <div class="earn"><span class="ea"></span><small class="ei"></small></div></div>
+      <div class="bar"><i></i></div>
+      <div class="ups">${UPG_KEYS.map(k => `<button data-k="${k}"><u></u><i>${UPG[k].ic}</i><span>${UPG[k].name}</span><em></em><b></b></button>`).join("")}</div></div>`;
+  }
+  if (!list.length) html += `<div class="card">No vehicles yet. Visit the shop!</div>`;
+  content.innerHTML = html; content.scrollTop = keep;
+  content.querySelectorAll(".chip").forEach(c => c.onclick = () => { fleetFilter = c.dataset.f; buildFleet(); refreshUI(); });
+  $("#bulk").onclick = autoUpgrade;
+}
+content.addEventListener("click", e => {
+  const b = e.target.closest(".ups button"); if (!b) return;
+  const v = G.vehicles.find(x => x.id === +b.closest(".card").dataset.id);
+  if (v) { buyUpgrade(v, b.dataset.k); refreshUI(); updateHeader(); }
+});
+
+function buyVehicle(type) {
+  const st = shopState(type); if (!st.ok) return;
+  const T = TYPES[type];
+  if (T.merge) {
+    // only fully upgraded vehicles of the lower kind can be merged; the new vehicle starts from scratch
+    const pool = G.vehicles.filter(v => v.type === T.merge.from && isMaxed(v)).slice(0, T.merge.n);
+    const avg = {};
+    for (const v of pool) { puffs.push({ x: v.x, y: v.y, t: 0 }); releaseStops(v); }
+    const first = pool[0], spot = first.node;
+    G.vehicles = G.vehicles.filter(v => !pool.includes(v));
+    const nv = makeVeh(type, avg); G.vehicles.push(nv);
+    if (T.mode === "road" && spot && (type !== "bus" || spot.bus) && !spot.occ) { releaseStops(nv); nv.node = spot; nv.x = spot.x; nv.y = spot.y; spot.occ = nv.id; spot.own[nv.id] = "t"; updatePos(nv, 0); }
+    floaters.push({ x: nv.x, y: nv.y - 40, t: 0, txt: "NEW " + T.name.toUpperCase() + "!" });
+    toast(`${T.merge.n} ${TYPES[T.merge.from].name}s merged into a ${T.name}!`);
+  } else {
+    G.coins -= buyCost(type); const nv = addVehicle(type);
+    puffs.push({ x: nv.x, y: nv.y, t: 0 });
+    toast(T.name + " added to your fleet!");
+  }
+  buildPanel(); updateHeader(); save();
+}
+const lvSum = v => UPG_KEYS.reduce((s, k) => s + v.lv[k], 0);
+function buyUpgrade(v, k) {
+  if (v.lv[k] >= UPG[k].max) return false;
+  const c = upgCost(v, k); if (G.coins < c) return false;
+  G.coins -= c; v.lv[k]++;
+  if (k === "fuel") v.fuelLeft = Math.min(v.fuelLeft + 2, tank(v));
+  return true;
+}
+function autoUpgrade() {
+  let n = 0;
+  while (n < 100) {
+    let best = null, bc = Infinity;
+    for (const v of G.vehicles) for (const k of UPG_KEYS) { if (v.lv[k] >= UPG[k].max) continue; const raw = upgCost(v, k); const c = raw / TYPES[v.type].val; if (raw <= G.coins && c < bc) { bc = c; best = [v, k]; } }
+    if (!best || !buyUpgrade(best[0], best[1])) break; n++;
+  }
+  toast(n ? `Bought ${n} upgrade${n > 1 ? "s" : ""}!` : "Not enough coins for any upgrade.");
+  refreshUI(); updateHeader();
+}
+function upgInfo(v, k) {
+  switch (k) {
+    case "seats": return `${seatsEff(v)} seats`;
+    case "fuel": return `${tank(v)} trips`;
+    case "maint": return `${(breakP(v) * 100).toFixed(1)}% fail`;
+    case "speed": return `Spd ${speedEff(v).toFixed(0)}`;
+    default: return `Pay ×${mult(v)}`;
+  }
+}
+function refreshUI() {
+  if (activeTab === "fleet") {
+    content.querySelectorAll(".card[data-id]").forEach(card => {
+      const v = G.vehicles.find(x => x.id === +card.dataset.id); if (!v) return;
+      card.classList.toggle("broken", v.state === "repair");
+      let st = STATE_TXT[v.state] + " · " + seatsEff(v) + " seats"; if (v.state === "repair" || v.state === "refuel") st = STATE_TXT[v.state] + " " + fmtTime(v.timer);
+      card.querySelector(".st").textContent = st;
+      card.querySelector(".ea").textContent = "$" + fmt(v.earned);
+      card.querySelector(".ei").textContent = v.trips + " trips";
+      card.querySelector(".bar i").style.width = (clamp(v.fuelLeft / tank(v), 0, 1) * 100) + "%";
+      card.querySelectorAll(".ups button").forEach(b => {
+        const k = b.dataset.k, mx = v.lv[k] >= UPG[k].max, cost = mx ? 0 : upgCost(v, k);
+        b.querySelector("em").textContent = upgInfo(v, k);
+        b.querySelector("u").textContent = "Lv " + v.lv[k];
+        b.querySelector("b").textContent = mx ? "MAX" : "$" + fmt(cost);
+        b.classList.toggle("max", mx); b.classList.toggle("can", !mx && G.coins >= cost); b.disabled = mx;
+      });
+    });
+    const bulk = $("#bulk"); if (bulk) bulk.disabled = !G.vehicles.some(v => UPG_KEYS.some(k => v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins));
+  } else {
+    const pb = $("#prestBtn");
+    if (pb) {
+      const can = canPrestige(); pb.innerHTML = can ? "⭐ Prestige<small>Ready!</small>" : "Locked<small>keep going</small>"; pb.classList.toggle("can", can); pb.disabled = !can;
+      $("#prestReq").textContent = `Planes ${ownedCount("plane")}/${MAXV} · maxed ${maxedCount("plane")} · maxed trains ${maxedCount("train")}/1`;
+    }
+    content.querySelectorAll(".shopcard[data-type]").forEach(card => {
+      const t = card.dataset.type, st = shopState(t), btn = card.querySelector(".buy");
+      card.querySelector(".own").textContent = `(${ownedCount(t)}/${MAXV})`;
+      btn.innerHTML = `${st.label}<small>${st.sub}</small>`;
+      btn.classList.toggle("can", st.ok); btn.disabled = !st.ok;
+      const T = TYPES[t], pct = ownedCount(t) >= MAXV ? 1 : T.merge ? maxedCount(T.merge.from) / T.merge.n : G.coins / buyCost(t);
+      card.querySelector(".pf").style.width = (clamp(pct, 0, 1) * 100) + "%";
+    });
+  }
+}
+function updateHeader() {
+  $("#coins").textContent = fmt(G.coins);
+  $("#rate").textContent = fmt(incomeRate);
+  $("#vcount").textContent = G.vehicles.length;
+  let ready = 0;
+  for (const v of G.vehicles) for (const k of UPG_KEYS) if (v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins) ready++;
+  const mergeReady = TYPE_ORDER.some(t => TYPES[t].merge && shopState(t).ok);
+  $("#tabFleet").innerHTML = "🚗 Fleet" + (ready ? ` <span class="badge">⬆ ${Math.min(ready, 99)}</span>` : "");
+  $("#tabShop").innerHTML = "🛒 Shop" + (mergeReady ? ` <span class="badge">merge!</span>` : "");
+  // goal strip: always tell the player what to do next
+  const goal = $("#goal"); let gt, gp = 0, go = false;
+  const rdy = ["taxi", "bus", "train"].find(t => shopState(t).ok);
+  if (rdy) { gt = `✨ Merge ready: make a ${TYPES[rdy].name}! Tap here`; go = true; }
+  else {
+    const nt = ["taxi", "bus", "train"].find(t => ownedCount(t) < MAXV);
+    if (canPrestige()) { gt = "⭐ Prestige ready! Tap here"; gp = 1; go = true; }
+    else if (nt) { const m = TYPES[nt].merge, have = maxedCount(m.from); gt = `🎯 Max out ${m.n} ${TYPES[m.from].name}s (${have}/${m.n}) → 1 ${TYPES[nt].name}` + (ready ? ` · ⬆ ${Math.min(ready, 99)} ready` : ""); gp = have / m.n; }
+    else if (ownedCount("plane") < MAXV) { gt = `🎯 Save $${fmt(buyCost("plane"))} for a Jet Plane`; gp = G.coins / buyCost("plane"); go = G.coins >= buyCost("plane"); }
+    else { gt = `🎯 Max out every vehicle → Prestige (${G.vehicles.filter(isMaxed).length}/${G.vehicles.length})`; gp = G.vehicles.filter(isMaxed).length / G.vehicles.length; }
+  }
+  $("#goalTxt").textContent = gt; $("#goalBar").style.width = (clamp(gp, 0, 1) * 100) + "%"; goal.classList.toggle("go", go);
+  goal.dataset.tab = (rdy || go) ? "shop" : "fleet";
+  $("#tabShop").innerHTML = "🛒 Shop" + (mergeReady ? ` <span class="badge">merge!</span>` : canPrestige() ? ` <span class="badge">⭐</span>` : "");
+  const now = Date.now(), rb = $("#rushBtn");
+  if (now < G.rushEnd) { rb.textContent = "🚦 " + fmtTime((G.rushEnd - now) / 1000); rb.classList.add("on"); rb.disabled = true; }
+  else if (now < G.rushReadyAt) { rb.textContent = "🚦 " + fmtTime((G.rushReadyAt - now) / 1000); rb.classList.remove("on"); rb.disabled = true; }
+  else { rb.textContent = "🚦 Rush ×2"; rb.classList.remove("on"); rb.disabled = false; }
+}
+$("#rushBtn").onclick = () => { const now = Date.now(); if (now < G.rushReadyAt) return; G.rushEnd = now + 30000; G.rushReadyAt = now + 150000; updateHeader(); };
+$("#tipBtn").onclick = () => {
+  const t = Math.max(2, incomeRate * 0.15) * rushMult(); earn(t);
+  floaters.push({ x: cam.l + rand(0.25, 0.75) * cvW / cam.z, y: cam.t + rand(0.25, 0.75) * cvH / cam.z, t: 0, txt: "+" + fmt(t) }); updateHeader();
+};
+$("#menuBtn").onclick = () => { $("#menuStats").textContent = "This run: $" + fmt(G.total) + (G.stars ? " · ⭐ " + G.stars + " (income ×" + starMult().toFixed(1) + ")" : ""); $("#menu").classList.add("show"); };
+$("#closeMenu").onclick = () => $("#menu").classList.remove("show");
+$("#resetBtn").onclick = () => { if (confirm("Reset everything and start over?")) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} nextVid = 1; newGame(); $("#menu").classList.remove("show"); const v0 = G.vehicles[0]; centerOn(v0.x, v0.y); buildPanel(); updateHeader(); toast("New city founded!"); } };
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3000); }
+
+/* ============================ SAVE / LOAD ============================ */
+function save() {
+  try {
+    G.lastSeen = Date.now(); G.rate = incomeRate;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ coins: G.coins, total: G.total, rushEnd: G.rushEnd, rushReadyAt: G.rushReadyAt, lastSeen: G.lastSeen, rate: G.rate, nextVid, stars: G.stars, life: G.life, runT: G.runT,
+      vehicles: G.vehicles.map(v => ({ id: v.id, type: v.type, lv: v.lv, earned: v.earned, trips: v.trips })) }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY); if (!raw) return false;
+    const d = JSON.parse(raw);
+    resetStops();
+    G = { coins: d.coins, total: d.total, rushEnd: d.rushEnd || 0, rushReadyAt: d.rushReadyAt || 0, lastSeen: d.lastSeen, rate: d.rate || 0, vehicles: [], stars: d.stars || 0, life: d.life || 0, runT: d.runT || 0 };
+    nextVid = d.nextVid || 1;
+    for (const s of d.vehicles) { const v = makeVeh(s.type, s.lv, s.earned, s.trips, s.id); G.vehicles.push(v); }
+    nextVid = Math.max(nextVid, ...G.vehicles.map(v => v.id + 1), 1);
+    if (!G.vehicles.length) addVehicle("bike");
+    const gap = Math.min(8 * 3600, (Date.now() - G.lastSeen) / 1000);
+    if (gap > 15 && G.rate > 0) { const e = G.rate * gap * 0.6; G.coins += e; G.total += e; setTimeout(() => toast(`Welcome back! Your fleet earned $${fmt(e)} while you were away.`), 400); }
+    return true;
+  } catch (e) { return false; }
+}
+
+/* ============================ MAIN LOOP ============================ */
+let last = performance.now(), uiT = 0, secT = 0, saveT = 0;
+function frame(now) {
+  let dt = (now - last) / 1000; last = now;
+  if (dt > 1.5) { const e = incomeRate * dt * 0.6; if (e > 0) { earn(e); toast(`While you were away: +$${fmt(e)}`); } dt = 0.05; }
+  dt = Math.min(dt, 0.1);
+  tick(dt); secT += dt;
+  if (secT >= 1) { secT -= 1; bucketT = (bucketT + 1) % buckets.length; buckets[bucketT] = 0; runSecs++; incomeRate = buckets.reduce((a, b) => a + b, 0) / Math.min(buckets.length, runSecs); }
+  uiT += dt; saveT += dt;
+  if (uiT >= 0.2) { uiT = 0; updateHeader(); refreshUI(); }
+  if (saveT >= 5) { saveT = 0; save(); }
+  draw(); requestAnimationFrame(frame);
+}
+window.addEventListener("beforeunload", save);
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+
+if (!load()) newGame();
+buildStatic(); resize(); buildPanel(); updateHeader();
+requestAnimationFrame(t => { last = t; frame(t); });
+</script>
+</body>
+</html>
