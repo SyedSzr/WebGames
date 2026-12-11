@@ -3,103 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1224">
+<meta name="theme-color" content="#0f2a63">
 <title>Idle City Transport Tycoon</title>
 <style>
 :root{
-  --bg:#070d1c; --panel:#101a33; --card:#192747; --card2:#22325a; --line:#2c3e6b;
-  --text:#eef3ff; --dim:#97a8cf; --gold:#fbbf24; --green:#34d399; --red:#f87171; --blue:#60a5fa;
+  --navy:#0c1f52; --navy2:#16336f; --edge:#3a63c0; --ink:#16336f; --gold:#ffd23f; --green:#4ade3a;
+  --panel1:#dbe8ff; --panel2:#bcd3f8; --row:#eef4ff; --rowline:#b6cdf3;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{height:100%;overflow:hidden;background:var(--bg)}
-body{color:var(--text);font:15px/1.3 "Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center}
+html,body{height:100%;overflow:hidden;background:#091a44}
+body{color:#fff;font:700 15px/1.25 "Trebuchet MS","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;justify-content:center}
 button{font:inherit;color:inherit;cursor:pointer;border:0;touch-action:manipulation}
-#app{width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:var(--panel);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
-.hud{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#0b1530,#0e1a3a);flex:0 0 auto}
-.coinbox{display:flex;align-items:center;gap:8px;background:#0a1128;border:1px solid var(--line);border-radius:99px;padding:4px 14px 4px 5px;flex:1;min-width:0}
-.goal{flex:0 0 auto;margin:0;padding:7px 12px;background:#1b2b55;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;cursor:pointer;position:relative;overflow:hidden}
-.goal span{position:relative;z-index:1}
-.goal i{position:absolute;left:0;top:0;bottom:0;width:0;background:#2f5fd0aa;transition:width .3s}
-.goal.go{background:#0f7a5c;animation:pulse 1.2s infinite}
-.coin{width:34px;height:34px;font-size:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#fbbf24 55%,#b45309);display:grid;place-items:center;color:#7c4a03;font-weight:900;box-shadow:0 0 0 2px #fcd34d55;flex:none}
-#coins{font-size:28px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.hs{background:#0a1128;border:1px solid var(--line);border-radius:12px;padding:3px 10px;text-align:center;min-width:62px}
-.hs small{display:block;color:var(--dim);font-size:10px;text-transform:uppercase;letter-spacing:.5px}
-.hs b{font-size:18px;font-variant-numeric:tabular-nums}
-#rate{color:var(--green)}
-.iconbtn{width:38px;height:38px;border-radius:12px;background:var(--card2);font-size:18px;flex:none}
-.cityWrap{flex:0 0 auto;background:#0b1224;position:relative;display:flex;justify-content:center;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+img{-webkit-user-drag:none}
+#app{width:100%;max-width:480px;height:100vh;height:100dvh;display:flex;flex-direction:column;background:linear-gradient(#1b4294,#0f2a63 60%,#0b1f4d);position:relative;overflow:hidden;padding-top:env(safe-area-inset-top)}
+
+/* ---------- HUD ---------- */
+.hud{display:flex;align-items:center;gap:7px;padding:8px 10px 6px;flex:0 0 auto}
+.coinbox{flex:1.7;display:flex;align-items:center;gap:8px;background:linear-gradient(#12307a,#0a1b4d);border:2px solid var(--edge);border-radius:99px;padding:3px 5px 3px 3px;min-width:0;box-shadow:inset 0 2px 0 #ffffff26,0 3px 0 #06123a}
+.coin{width:40px;height:40px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#fbbf24 55%,#b45309);border:2px solid #fde68a;display:grid;place-items:center;color:#7c4a03;font-weight:900;font-size:22px;box-shadow:0 2px 0 #7a4a00}
+#coins{flex:1;font-size:21px;font-weight:900;color:var(--gold);text-shadow:0 2px 0 #6b4200,0 0 8px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.3px}
+.plus{width:36px;height:36px;flex:none;border-radius:11px;background:linear-gradient(#7bea63,#2fa81f);border-bottom:3px solid #1b7a12;color:#fff;font-size:26px;font-weight:900;line-height:1;text-shadow:0 2px 0 #0a5a06}
+.hs{flex:1;min-width:54px;background:linear-gradient(#12307a,#0a1b4d);border:2px solid var(--edge);border-radius:18px;padding:3px 6px 4px;text-align:center;box-shadow:inset 0 2px 0 #ffffff22,0 3px 0 #06123a}
+.hs small{display:block;color:#b8ccf5;font-size:10px;letter-spacing:.6px;text-transform:uppercase}
+.hs b{font-size:21px;line-height:1.05;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 #06123a}
+#rate{color:#7dff72}
+.iconbtn{width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(#5aa2ff,#2a66d8);border:2px solid #9cc4ff;border-bottom:4px solid #1b46a0;font-size:22px;color:#fff}
+.goal{flex:0 0 auto;margin:0 10px 6px;padding:7px 14px;background:linear-gradient(#12307a,#0a1b4d);border:2px solid var(--edge);border-radius:99px;font-size:14px;font-weight:800;cursor:pointer;position:relative;overflow:hidden;text-shadow:0 1px 0 #06123a;box-shadow:0 3px 0 #06123a}
+.goal span{position:relative;z-index:1;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(#3f7be0aa,#2a56b8aa);transition:width .3s}
+.goal.go{background:linear-gradient(#27a85a,#0f7a3c);animation:glowG 1.8s ease-in-out infinite}
+
+/* ---------- map ---------- */
+.cityWrap{flex:0 0 auto;background:#0b1224;position:relative;display:flex;justify-content:center;overflow:hidden;border-top:2px solid #2a4f9e;border-bottom:2px solid #2a4f9e}
 canvas{display:block;background:#d9d4c4;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 .fab{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
-.fab button,.zoomBtn{pointer-events:auto;background:#0b1224ee;border:2px solid #3b5190;border-radius:16px;padding:10px 16px;font-weight:800;font-size:15px;backdrop-filter:blur(4px)}
-.fab button:active{transform:scale(.96)}
-.fab .rush.on{background:#b45309;border-color:#fbbf24;animation:pulse 1s infinite}
-.fab button:disabled{opacity:.7}
-.zoomBtn{position:absolute;top:8px;right:8px;padding:6px 10px}
-.hint{position:absolute;top:8px;left:8px;background:#0b1224cc;border-radius:10px;padding:4px 9px;font-size:11px;color:var(--dim);pointer-events:none;transition:opacity 1s}
-@keyframes pulse{50%{filter:brightness(1.35)}}
-.sheet{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--panel)}
-.content{flex:1;overflow-y:auto;padding:10px 10px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.nav{flex:0 0 auto;display:flex;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));background:#0b1530;border-top:1px solid var(--line)}
-.nav button{flex:1;background:var(--card);padding:12px 10px;border-radius:14px;font-weight:800;color:#c3d0f0;font-size:16px}
-.nav button.act{background:var(--blue);color:#06142e}
-.badge{background:var(--green);color:#052e1f;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:800;margin-left:4px;animation:pulse 1.2s infinite}
-.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;align-items:center;padding-bottom:2px}
-.chip{background:var(--card);padding:8px 14px;border-radius:99px;font-size:14px;color:var(--dim);white-space:nowrap;flex:none;display:flex;gap:5px;align-items:center}
-.chip img{height:14px}
-.chip.act{background:var(--blue);color:#06142e;font-weight:700}
-.bulk{margin-left:auto;flex:none;background:var(--green);color:#052e1f;font-weight:800;padding:9px 14px;border-radius:12px;font-size:14px;white-space:nowrap}
-.bulk:disabled{opacity:.35}
-.card{background:var(--card);border-radius:14px;padding:10px;margin-bottom:9px;border:1px solid #ffffff0d}
-.card.broken{border-color:#b45309}
-.ch{display:flex;gap:10px;align-items:center}
-.ci{width:62px;height:44px;object-fit:contain;background:#2b3a62;border-radius:10px;padding:3px;flex:none}
-.ch b{display:block;font-size:16px}
-.ch small{color:#b4c3e6;font-size:13px}
-.earn{margin-left:auto;text-align:right;color:var(--gold);font-weight:800;font-size:16px}
-.earn small{display:block;color:var(--dim);font-weight:400;font-size:11px}
-.bar{height:6px;background:#0b1224;border-radius:9px;margin:9px 0;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#f59e0b,#fde047);width:100%;transition:width .2s}
-.ups{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.ups button{position:relative;background:#2a3d70;border-radius:12px;padding:7px 1px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.2;min-height:76px;justify-content:center;box-shadow:inset 0 -3px 0 #0006}
-.ups button:active:not(:disabled){transform:scale(.94)}
-.ups button i{font-style:normal;font-size:20px;line-height:1}
-.ups button span{color:#fff;font-weight:700;font-size:11px}
-.ups button em{font-style:normal;font-weight:600;font-size:10px;color:#c3d0f0}
-.ups button b{color:var(--gold);font-size:13px;margin-top:2px}
-.ups button u{position:absolute;top:3px;right:4px;font-size:9px;text-decoration:none;color:#c3d0f0;background:#0b122466;border-radius:6px;padding:0 4px}
-.ups button.can{background:#17795f;box-shadow:inset 0 -3px 0 #0a4a3a,0 0 0 2px var(--green);animation:pulse 1.4s infinite}
-.ups button.max{opacity:.6}
-.ups button.max b{color:var(--green)}
+.fab button,.zoomBtn{pointer-events:auto;background:linear-gradient(#12307a,#0a1b4d);border:2px solid var(--edge);border-radius:99px;padding:9px 16px;font-weight:900;font-size:15px;box-shadow:inset 0 2px 0 #ffffff22,0 3px 0 #06123a;text-shadow:0 1px 0 #06123a}
+.fab button:active,.zoomBtn:active{transform:translateY(2px)}
+.fab .rush.on{background:linear-gradient(#e08a14,#a85a00);border-color:#ffd23f;animation:glow 1.6s ease-in-out infinite}
+.fab button:disabled{opacity:.75}
+.zoomBtn{position:absolute;top:8px;right:8px;padding:6px 12px}
+.hint{position:absolute;top:8px;left:8px;background:#0b1224cc;border-radius:10px;padding:4px 9px;font-size:11px;color:#b8ccf5;pointer-events:none;transition:opacity 1s}
+@keyframes glow{50%{box-shadow:0 0 0 3px #ffd23f66,0 0 14px 3px #ffd23faa}}
+@keyframes glowG{50%{box-shadow:0 0 0 3px #7aea6255,0 0 12px 2px #7aea6288}}
+@keyframes nudge{50%{transform:scale(1.12)}}
+
+/* ---------- bottom panel ---------- */
+.panel{flex:0 0 auto;margin:6px 8px 4px;background:linear-gradient(var(--panel1),var(--panel2));border:3px solid #f1f6ff;border-radius:22px;display:none;flex-direction:column;overflow:hidden;color:var(--ink);box-shadow:0 4px 0 #06123a,0 0 0 2px #2a4f9e}
+.ptabs{flex:0 0 auto;display:flex;gap:6px;padding:8px 8px 6px;align-items:center}
+.ptab{flex:1;min-width:0;background:linear-gradient(#e9f1ff,#cfe0fb);border:2px solid #fff;border-bottom:3px solid #a9c3ee;border-radius:15px;padding:9px 2px;font-weight:900;font-size:14px;color:#2a56b8;display:flex;gap:5px;align-items:center;justify-content:center;white-space:nowrap}
+.ptab.act{background:linear-gradient(#58a6ff,#2a6fe0);border-color:#a8d0ff;border-bottom-color:#1b4fb0;color:#fff;text-shadow:0 1px 0 #153c8a}
+.ptab b{font-size:17px}
+.xbtn{width:42px;height:42px;flex:none;border-radius:50%;background:linear-gradient(#ff7a7a,#e11d48);border:3px solid #fff;color:#fff;font-size:20px;font-weight:900;box-shadow:0 3px 0 #8a0f2e;line-height:1}
+.ptitle{flex:1;display:flex;align-items:center;gap:8px;min-width:0;font-size:19px;font-weight:900;color:var(--ink)}
+.ptitle img{height:34px;width:52px;object-fit:contain}
+.backbtn{width:42px;height:42px;flex:none;border-radius:13px;background:linear-gradient(#58a6ff,#2a6fe0);border:2px solid #a8d0ff;border-bottom:4px solid #1b4fb0;color:#fff;font-size:22px;font-weight:900}
+.content{flex:1;min-height:0;overflow-y:auto;padding:2px 8px 10px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.badge{background:#ff3b3b;color:#fff;border-radius:99px;padding:0 6px;font-size:11px;font-weight:900;margin-left:2px;border:2px solid #fff;animation:nudge 1.6s ease-in-out infinite}
+
+/* rows (Transports / Boosters / Shop / City) */
+.trow{display:flex;align-items:center;gap:6px;background:linear-gradient(#f4f8ff,var(--row));border:2px solid var(--rowline);border-radius:14px;padding:5px 8px;margin-bottom:6px;cursor:pointer;box-shadow:0 2px 0 #9db9e6}
+.trow.locked{opacity:.62;filter:grayscale(.5)}
+.trow:active{transform:translateY(1px)}
+.ti{width:60px;height:44px;flex:none;object-fit:contain;filter:drop-shadow(0 3px 2px #0003)}
+.tico{width:60px;height:44px;flex:none;display:grid;place-items:center;font-size:36px}
+.tn{flex:1;min-width:0}
+.tn b{display:block;font-size:17px;color:var(--ink);line-height:1.1}
+.tn small{display:block;color:#5a78b4;font-size:11px;font-weight:700;line-height:1.25;white-space:normal}
+.lvb{display:inline-block;white-space:nowrap;background:#cddfff;color:#2a56b8;border-radius:7px;padding:0 9px;font-size:12px;font-weight:900;margin-top:2px;border:1px solid #a7c2f0}
+.tr{flex:none;text-align:left}
+.tr .inc{font-size:13px;font-weight:900;color:var(--ink);white-space:nowrap}
+.tr .dl{font-size:13px;font-weight:900;color:#2bb52b;white-space:nowrap}
+.cn{display:inline-block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3a8,#fbbf24 55%,#b45309);border:1px solid #b45309;vertical-align:-3px;margin-right:3px}
+.gbtn,.buy{flex:none;min-width:86px;background:linear-gradient(#7aea62,#2fae1f);border-bottom:4px solid #1f7f14;border-radius:13px;color:#fff;font-weight:900;font-size:14px;padding:6px 8px 5px;text-shadow:0 1px 0 #0a5a06;line-height:1.2;box-shadow:inset 0 2px 0 #ffffff55}
+.gbtn small,.buy small{display:block;font-size:12px;font-weight:800;color:#eaffe6}
+.gbtn.off,.buy:disabled,.buy:not(.can){background:linear-gradient(#8aa4d4,#5f7fb8);border-bottom-color:#3f5c93;text-shadow:0 1px 0 #2c4672;box-shadow:inset 0 2px 0 #ffffff33}
+.buy:not(.can) small,.gbtn.off small{color:#dbe7ff}
+.gbtn.max{background:linear-gradient(#ffd23f,#e0a312);border-bottom-color:#a87008;text-shadow:0 1px 0 #7a4a00}
+.gbtn:active:not(:disabled),.buy:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.pbar{height:7px;background:#c4d6f5;border-radius:9px;margin-top:5px;overflow:hidden;border:1px solid #a7c2f0}
+.pbar i{display:block;height:100%;width:0;background:linear-gradient(#7aea62,#2fae1f)}
+.rules{background:#ffffff88;border:2px dashed #9db9e6;border-radius:12px;padding:7px 10px;margin:0 0 7px;color:#3f5f9e;font-size:12px;font-weight:700}
+.section{font-size:12px;font-weight:900;color:#5a78b4;letter-spacing:.6px;text-transform:uppercase;margin:8px 2px 5px}
+
+/* vehicle cards (upgrade list of one transport) */
+.vsum{display:flex;align-items:center;gap:8px;margin:0 0 7px}
+.vsum .rules{flex:1;margin:0}
+.vcard{background:linear-gradient(#f4f8ff,var(--row));border:2px solid var(--rowline);border-radius:14px;padding:8px;margin-bottom:8px;box-shadow:0 2px 0 #9db9e6}
+.vcard.broken{border-color:#e08a14}
+.ch{display:flex;gap:8px;align-items:center}
+.ch .ci{width:62px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 3px 2px #0003)}
+.ch b{display:block;font-size:17px;color:var(--ink)}
+.ch small{color:#5a78b4;font-size:12px;font-weight:700}
+.earn{margin-left:auto;text-align:right;color:#c27a00;font-weight:900;font-size:16px}
+.earn small{display:block;color:#5a78b4;font-weight:700;font-size:11px}
+.bar{height:7px;background:#c4d6f5;border-radius:9px;margin:7px 0 8px;overflow:hidden;border:1px solid #a7c2f0}
+.bar i{display:block;height:100%;background:linear-gradient(#ffd23f,#f59e0b);width:100%;transition:width .2s}
+.ups{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.ups button{position:relative;background:linear-gradient(#fff,#dce9ff);border:2px solid #b4cdf5;border-bottom:4px solid #94b4e6;border-radius:12px;padding:6px 1px 5px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;line-height:1.15;min-height:86px;justify-content:center;color:var(--ink)}
+.ups button:active:not(:disabled){transform:translateY(2px);border-bottom-width:2px}
+.ups button i{font-style:normal;font-size:21px;line-height:1}
+.ups button span{font-weight:900;font-size:11px}
+.ups button em{font-style:normal;font-weight:700;font-size:10px;color:#5a78b4}
+.ups button b{font-size:12px;margin-top:2px;color:#c27a00}
+.ups button u{position:absolute;top:-1px;right:2px;font-size:9px;text-decoration:none;color:#2a56b8;background:#cddfff;border-radius:6px;padding:0 4px;font-weight:900}
+.ups button.can{background:linear-gradient(#7aea62,#2fae1f);border-color:#a8f09a;border-bottom-color:#1f7f14;color:#fff}
+.ups button.best{animation:glow 1.6s ease-in-out infinite;border-color:#ffd23f}
+.ups button.best::after{content:"BEST";position:absolute;bottom:-9px;background:#ffd23f;color:#7a4a00;font-size:8px;font-weight:900;border-radius:6px;padding:0 5px}
+.gbtn:not(.off):not(.max){animation:glowG 2s ease-in-out infinite}
+.ups button.can em,.ups button.can b{color:#fff;text-shadow:0 1px 0 #0a5a06}
+.ups button.can u{background:#d9ffd2;color:#1f7f14}
+.ups button.max{background:linear-gradient(#ffe58a,#f0b429);border-color:#ffe58a;border-bottom-color:#a87008}
+.ups button.max b{color:#7a4a00}
 .ups button:disabled{cursor:default}
-.shopcard{display:flex;gap:10px;align-items:center}
-.shopcard .meta{flex:1;min-width:0}
-.shopcard .meta b{font-size:16px}
-.shopcard .meta small{color:#b4c3e6;display:block;font-size:13px}
-.shopcard .meta .rec{color:#fcd34d;font-weight:700}
-.shopcard .bar{margin:6px 0 2px}
-.shopcard .bar i{background:linear-gradient(90deg,#34d399,#6ee7b7)}
-.buy{background:#2a3d70;padding:12px 10px;border-radius:14px;font-weight:800;color:var(--gold);min-width:104px;font-size:15px;line-height:1.2;box-shadow:inset 0 -3px 0 #0006}
-.buy small{display:block;font-weight:600;font-size:11px;color:#b4c3e6}
-.buy.can{background:var(--green);color:#052e1f}
-.buy.can small{color:#065f46}
-.buy:disabled{cursor:default}
-.buy:active:not(:disabled){transform:scale(.96)}
-.rules{background:#13204099;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;margin-bottom:10px;color:var(--dim);font-size:12px}
-.toast{position:absolute;left:12px;right:12px;top:62px;background:#0b1224f2;border:1px solid var(--gold);padding:10px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;text-align:center;font-size:13px}
+
+.toast{position:absolute;left:12px;right:12px;top:64px;background:linear-gradient(#12307a,#0a1b4d);border:2px solid var(--gold);padding:10px 14px;border-radius:16px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:9;text-align:center;font-size:14px;font-weight:800;box-shadow:0 4px 0 #06123a}
 .toast.show{opacity:1}
+
+/* ---------- bottom nav ---------- */
+.nav{flex:0 0 auto;display:flex;gap:10px;padding:4px 10px calc(8px + env(safe-area-inset-bottom))}
+.nav button{flex:1;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#12307a,#0a1b4d);border:3px solid var(--edge);border-bottom-width:5px;border-radius:20px;padding:8px 10px;font-weight:900;font-size:22px;color:#fff;text-shadow:0 2px 0 #06123a}
+.nav button span.ic{font-size:30px;line-height:1;filter:drop-shadow(0 2px 0 #0006)}
+.nav button.act{background:linear-gradient(#5aa8ff,#2a6fe0);border-color:#a8d0ff;border-bottom-color:#1b4fb0}
+.nav button:active{transform:translateY(2px)}
+
+/* ---------- menu ---------- */
 .menu{position:absolute;inset:0;background:#000a;display:none;place-items:center;z-index:10}
 .menu.show{display:grid}
-.menu div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:80%;display:flex;flex-direction:column;gap:12px;text-align:center}
-.menu button{background:var(--card2);padding:11px;border-radius:10px;font-weight:700}
-.menu .danger{background:#7f1d1d}
+.menu div{background:linear-gradient(var(--panel1),var(--panel2));color:var(--ink);border:3px solid #fff;border-radius:20px;padding:18px;width:82%;display:flex;flex-direction:column;gap:12px;text-align:center;box-shadow:0 5px 0 #06123a}
+.menu button{background:linear-gradient(#58a6ff,#2a6fe0);color:#fff;padding:11px;border-radius:13px;font-weight:900;border-bottom:4px solid #1b4fb0}
+.menu .danger{background:linear-gradient(#ff7a7a,#e11d48);border-bottom-color:#8a0f2e}
 </style>
 </head>
 <body>
 <div id="app">
   <div class="hud">
-    <div class="coinbox"><div class="coin">$</div><b id="coins">0</b></div>
+    <div class="coinbox"><div class="coin">$</div><b id="coins">0</b><button class="plus" id="plusBtn" aria-label="Boosters">+</button></div>
     <div class="hs"><small>Per sec</small><b id="rate">0</b></div>
     <div class="hs"><small>Fleet</small><b id="vcount">0</b></div>
     <button class="iconbtn" id="menuBtn" aria-label="Menu">⚙</button>
@@ -110,22 +149,23 @@ canvas:active{cursor:grabbing}
     <div class="hint" id="hint">Drag to pan · pinch to zoom</div>
     <button class="zoomBtn" id="zoomBtn" aria-label="Zoom">🔍 Zoom</button>
     <div class="fab">
-      <button id="tipBtn">💰 Tap tips</button>
-      <button id="rushBtn" class="rush">🚦 Rush ×2</button>
+      <button id="tipBtn">💡 Tap tips</button>
+      <button id="rushBtn" class="rush">🚀 Rush ×2</button>
     </div>
   </div>
-  <div class="sheet">
+  <div class="panel" id="panel">
+    <div class="ptabs" id="ptabs"></div>
     <div class="content" id="content"></div>
-    <nav class="nav">
-      <button id="tabFleet" class="act">🚗 Fleet</button>
-      <button id="tabShop">🛒 Shop</button>
-    </nav>
   </div>
+  <nav class="nav">
+    <button id="navMap" class="act"><span class="ic">🗺️</span>Map</button>
+    <button id="navShop"><span class="ic">🏪</span>Shop</button>
+  </nav>
   <div class="toast" id="toast"></div>
   <div class="menu" id="menu"><div>
     <b>Idle City Transport Tycoon</b>
     <span id="menuStats"></span>
-    <small style="color:var(--dim)">Progress saves automatically. Away income: 60% for up to 8h.</small>
+    <small>Progress saves automatically. Away income: 60% for up to 8h.</small>
     <button id="resetBtn" class="danger">Reset game</button>
     <button id="closeMenu">Close</button>
   </div></div>
@@ -217,6 +257,55 @@ const STATIONS = STATION_DIST.map(d => {
 });
 const ALL_STOPS = [...NODES, ...STATIONS, ...AIRPORTS];
 const stopOf = v => v.type === "plane" ? AIRPORTS[v.ap] : v.type === "train" ? STATIONS[v.st] : v.node;
+
+/* ============================ CITY EXPANSION ============================ */
+// The city starts as a small old town and grows as the fleet grows; the camera zooms out to show each new district.
+// cols/rows = last road column/row (index into XS/YS) that belongs to the district.
+const DISTRICTS = [
+  { name: "Old Town",      c: 2, r: 2 },
+  { name: "Market Quarter", c: 3, r: 3 },
+  { name: "Uptown",        c: 5, r: 4 },
+  { name: "Riverside",     c: 5, r: 7 },
+  { name: "Metropolis",    full: true },
+];
+const NEXT_GOAL = ["Own 3 vehicles", "Own 5 vehicles or a Taxi", "Own a Bus or have had 8 vehicles", "Own a Metro Train", ""];
+function districtRect(s) {
+  const d = DISTRICTS[s]; if (d.full) return { x0: 0, y0: 0, x1: W, y1: H };
+  const y1 = d.r === 4 ? 732 : d.r === 7 ? 1240 : YS[d.r] + 44;
+  return { x0: 40, y0: 40, x1: d.c === 5 ? W : XS[d.c] + 80, y1 };
+}
+let STAGE = 0, STAGE_RECT = null, reg = null, autoZoom = false, ACT_NODES = NODES, ACT_BUS = BUS_NODES, ACT_AIR = [];
+const nodeActive = (x, y) => { const d = DISTRICTS[STAGE]; return d.full || (x <= XS[d.c] && y <= YS[d.r]); };
+const airportActive = a => { const R = STAGE_RECT; return a.x - 62 >= R.x0 && a.x + 62 <= R.x1 && a.y - 49 >= R.y0 && a.y + 49 <= R.y1; };
+function applyStage(s, animate) {
+  const old = STAGE_RECT; STAGE = s; STAGE_RECT = districtRect(s);
+  if (G) G.stage = s;
+  ACT_NODES = NODES.filter(n => nodeActive(n.x, n.y)); ACT_BUS = ACT_NODES.filter(n => n.bus);
+  ACT_AIR = AIRPORTS.map((a, i) => i).filter(i => airportActive(AIRPORTS[i]));
+  for (const n of NODES) n.act = nodeActive(n.x, n.y);
+  for (const a of AIRPORTS) a.act = airportActive(a);
+  for (const st of STATIONS) st.act = DISTRICTS[s].full === true;
+  if (!reg || !animate) reg = Object.assign({}, STAGE_RECT);
+  if (animate) {
+    autoZoom = true;
+    toast(`🏙️ City expanded: ${DISTRICTS[s].name}!`);
+    floaters.push({ x: (STAGE_RECT.x0 + STAGE_RECT.x1) / 2, y: (STAGE_RECT.y0 + STAGE_RECT.y1) / 2, t: 0, txt: "CITY EXPANDED!" });
+  }
+}
+function calcStage(extraType) {
+  const types = G.vehicles.map(v => v.type); if (extraType) types.push(extraType);
+  const fleet = types.length; G.peak = Math.max(G.peak || 0, fleet);
+  const has = t => types.includes(t);
+  let s = 0;
+  if (fleet >= 3) s = 1;
+  if (fleet >= 5 || has("taxi") || has("plane")) s = 2;
+  if (has("bus") || G.peak >= 8) s = 3;
+  if (has("train")) s = 4;
+  return s;
+}
+function updateStage(extraType, animate) { const s = Math.max(G.stage || 0, calcStage(extraType)); if (s !== STAGE) applyStage(s, animate !== false); }
+// the camera may roam over the unlocked district plus a little locked "fog" around it
+function camBounds() { const R = STAGE_RECT, M = DISTRICTS[STAGE].full ? 0 : 40; return { x0: Math.max(0, R.x0 - M), y0: Math.max(0, R.y0 - M), x1: Math.min(W, R.x1 + M), y1: Math.min(H, R.y1 + M) }; }
 let walkers = [], puffs = [];
 const PAX_COLS = ["#f59e0b", "#10b981", "#ec4899", "#6366f1", "#14b8a6", "#ef4444", "#8b5cf6"];
 
@@ -317,7 +406,8 @@ const resetStops = () => ALL_STOPS.forEach(s => { s.occ = 0; s.own = {}; });
 const releaseStops = v => ALL_STOPS.forEach(s => { if (s.occ === v.id) s.occ = 0; if (s.own) delete s.own[v.id]; });
 function newGame(stars) {
   resetStops();
-  G = { coins: 40, total: 0, vehicles: [], rushEnd: 0, rushReadyAt: 0, lastSeen: Date.now(), rate: 0, stars: stars || 0, life: 0, runT: 0 };
+  G = { coins: 40, total: 0, vehicles: [], rushEnd: 0, rushReadyAt: 0, lastSeen: Date.now(), rate: 0, stars: stars || 0, life: 0, runT: 0, stage: 0, peak: 1 };
+  applyStage(0, false);
   addVehicle("bike");
 }
 // Prestige: every plane bought and fully upgraded, at least one maxed train, and nothing left half-finished
@@ -327,10 +417,11 @@ function doPrestige() {
   if (!confirm(`Prestige now?\n\nYour fleet and coins reset. You earn ⭐ ${G.stars + 1}: all income ×${(1 + 0.5 * (G.stars + 1)).toFixed(1)} forever.`)) return;
   const stars = G.stars + 1, life = (G.life || 0) + G.total;
   nextVid = 1; newGame(stars); G.life = life;
-  const v0 = G.vehicles[0]; centerOn(v0.x, v0.y); fleetFilter = "all"; setTab("fleet"); updateHeader(); save();
+  snapCamera(); ui.detail = null; ui.mode = "map"; ui.tab = "trans"; buildPanel(); updateHeader(); save();
   toast(`⭐ Prestige ${stars}! Income is now ×${starMult().toFixed(1)}`);
 }
 function makeVeh(type, lv, earned, trips, id) {
+  if (G.vehicles.length || !id) updateStage(type);          // buying a vehicle can expand the city before it spawns
   const v = { id: id || nextVid++, type, lv: Object.assign({ seats: 0, fuel: 0, maint: 0, speed: 0, over: 0 }, lv || {}), earned: earned || 0, trips: trips || 0 };
   initRuntime(v); return v;
 }
@@ -342,14 +433,14 @@ function initRuntime(v) {
   // spawn on a spot nobody is standing on, so vehicles never start on top of each other
   const crowded = (x, y) => G.vehicles.some(o => o !== v && Math.hypot(o.x - x, o.y - y) < 95);
   if (T.mode === "road") {
-    const pool = v.type === "bus" ? BUS_NODES : NODES, free = pool.filter(n => !n.occ && !Object.keys(n.own).length && !crowded(n.x, n.y));
+    const pool = v.type === "bus" ? ACT_BUS : ACT_NODES, free = pool.filter(n => !n.occ && !Object.keys(n.own).length && !crowded(n.x, n.y));
     const n = pick(free.length ? free : pool.filter(n => !n.occ).length ? pool.filter(n => !n.occ) : pool); v.node = n; v.x = n.x; v.y = n.y; n.occ = v.id; n.own[v.id] = "t";
   } else if (T.mode === "rail") {
     const all = STATIONS.map((s, i) => i), idx = all.filter(i => !STATIONS[i].occ && !crowded(STATIONS[i].x, STATIONS[i].y));
     v.st = pick(idx.length ? idx : all.filter(i => !STATIONS[i].occ).length ? all.filter(i => !STATIONS[i].occ) : all);
     const a = LOOP.at(STATION_DIST[v.st]); v.x = a.x; v.y = a.y; v.dx = a.dx; v.dy = a.dy; STATIONS[v.st].occ = v.id;
   } else {
-    const all = AIRPORTS.map((a, i) => i), idx = all.filter(i => !AIRPORTS[i].occ);
+    const all = ACT_AIR.slice(), idx = all.filter(i => !AIRPORTS[i].occ);
     v.ap = pick(idx.length ? idx : all); AIRPORTS[v.ap].occ = v.id; const a = AIRPORTS[v.ap]; v.x = a.x; v.y = a.y;
   }
   v.ang = Math.atan2(v.dy, v.dx);
@@ -474,7 +565,7 @@ function shopState(type) {
 function pickDest(v) {
   const T = TYPES[v.type]; v.s = 0;
   if (T.mode === "road") {
-    const pool = v.type === "bus" ? BUS_NODES : NODES;
+    const pool = v.type === "bus" ? ACT_BUS : ACT_NODES;
     const okN = n => n !== v.node && !n.occ;                // a stop can only be used by one vehicle at a time
     let c = pool.filter(n => okN(n) && Math.abs(n.x - v.node.x) + Math.abs(n.y - v.node.y) <= T.trip);
     if (!c.length) c = pool.filter(okN);
@@ -496,7 +587,7 @@ function pickDest(v) {
     const ds = (STATION_DIST[nx] - s0 + L) % L || L;
     v.path = { len: ds, at: s => LOOP.at((s0 + s) % L) }; v.dest = nx;
   } else {
-    const free = AIRPORTS.map((a, i) => i).filter(i => i !== v.ap && !AIRPORTS[i].occ);
+    const free = ACT_AIR.filter(i => i !== v.ap && !AIRPORTS[i].occ);
     if (!free.length) return false;                         // every other airport is busy: wait on the apron
     const nx = pick(free); AIRPORTS[nx].occ = v.id;
     v.path = null;
@@ -614,13 +705,27 @@ function tick(dt) {
 const cv = $("#cv"), ctx = cv.getContext("2d");
 let cvW = 300, cvH = 400, dpr = 1;
 const cam = { l: 0, t: 0, z: 1 };
-const zMin = () => Math.max(cvW / W, cvH / H);
+const zMin = () => { const B = camBounds(); return Math.max(cvW / (B.x1 - B.x0), cvH / (B.y1 - B.y0)); };   // fits the whole unlocked district
 const zMax = () => Math.max(zMin() * 1.6, cvW / 560 * 1.7);
 const zDefault = () => clamp(cvW / 560, zMin(), zMax());
 function clampCam() {
+  const B = camBounds();
   cam.z = clamp(cam.z, zMin(), zMax());
-  cam.l = clamp(cam.l, 0, Math.max(0, W - cvW / cam.z));
-  cam.t = clamp(cam.t, 0, Math.max(0, H - cvH / cam.z));
+  const vw = cvW / cam.z, vh = cvH / cam.z;     // if the view is bigger than the area in one direction, keep that axis centred
+  cam.l = vw >= B.x1 - B.x0 ? (B.x0 + B.x1) / 2 - vw / 2 : clamp(cam.l, B.x0, B.x1 - vw);
+  cam.t = vh >= B.y1 - B.y0 ? (B.y0 + B.y1) / 2 - vh / 2 : clamp(cam.t, B.y0, B.y1 - vh);
+}
+// show the whole district, centred (used at start, after reset/prestige)
+function snapCamera() { autoZoom = false; const R = STAGE_RECT; cam.z = zMin(); centerOn((R.x0 + R.x1) / 2, (R.y0 + R.y1) / 2); }
+// smooth automatic zoom-out after the city grows
+function autoCamera(dt) {
+  if (!autoZoom) return;
+  const R = STAGE_RECT, tz = zMin(), k = 1 - Math.exp(-2.2 * dt);
+  const cx = cam.l + cvW / cam.z / 2, cy = cam.t + cvH / cam.z / 2;
+  cam.z += (tz - cam.z) * k;
+  const tx = (R.x0 + R.x1) / 2, ty = (R.y0 + R.y1) / 2;
+  centerOn(cx + (tx - cx) * k, cy + (ty - cy) * k);
+  if (Math.abs(cam.z - tz) < tz * 0.004) autoZoom = false;
 }
 function zoomAt(sx, sy, nz) {
   const wx = cam.l + sx / cam.z, wy = cam.t + sy / cam.z;
@@ -629,7 +734,7 @@ function zoomAt(sx, sy, nz) {
 }
 function centerOn(x, y) { cam.l = x - cvW / cam.z / 2; cam.t = y - cvH / cam.z / 2; clampCam(); }
 const ptrs = new Map(); let lastPinch = 0, moved = 0;
-cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastPinch = 0; moved = 0; hideHint(); });
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); lastPinch = 0; moved = 0; autoZoom = false; hideHint(); });
 cv.addEventListener("pointermove", e => {
   const p = ptrs.get(e.pointerId); if (!p) return;
   const rect = cv.getBoundingClientRect();
@@ -644,11 +749,12 @@ cv.addEventListener("pointermove", e => {
 });
 const endPtr = e => { ptrs.delete(e.pointerId); lastPinch = 0; };
 cv.addEventListener("pointerup", endPtr); cv.addEventListener("pointercancel", endPtr);
-cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, cam.z * (e.deltaY < 0 ? 1.18 : 1 / 1.18)); hideHint(); }, { passive: false });
+cv.addEventListener("wheel", e => { e.preventDefault(); autoZoom = false; const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, cam.z * (e.deltaY < 0 ? 1.18 : 1 / 1.18)); hideHint(); }, { passive: false });
 let hintHidden = false;
 function hideHint() { if (!hintHidden) { hintHidden = true; $("#hint").style.opacity = 0; } }
 setTimeout(hideHint, 7000);
 $("#zoomBtn").onclick = () => {
+  autoZoom = false;
   const cx = cam.l + cvW / cam.z / 2, cy = cam.t + cvH / cam.z / 2;
   cam.z = cam.z > zDefault() * 0.9 ? zMin() : zDefault(); centerOn(cx, cy);
   if (cam.z === zMin()) clampCam();
@@ -661,25 +767,144 @@ function resize() {
   const app = $("#app"), wrapW = app.clientWidth;
   const hudH = document.querySelector(".hud").offsetHeight, navH = document.querySelector(".nav").offsetHeight;
   const goalH = document.querySelector(".goal").offsetHeight;
-  const ch = Math.max(240, app.clientHeight - hudH - goalH - navH - 250);
-  const oldCx = cam.l + cvW / cam.z / 2, oldCy = cam.t + cvH / cam.z / 2, hadCam = cvW > 300;
+  const panelH = ui.open ? clamp(Math.round(app.clientHeight * 0.47), 290, 440) : 0;
+  if (ui.open) panel.style.height = panelH + "px";
+  const ch = Math.max(180, app.clientHeight - hudH - goalH - 6 - navH - (ui.open ? panelH + 10 : 0) - 8);
+  const oldCx = cam.l + cvW / cam.z / 2, oldCy = cam.t + cvH / cam.z / 2, hadCam = cvW > 300, wasFit = hadCam && cam.z <= zMin() * 1.03;
   cvW = wrapW; cvH = ch; dpr = Math.min(2.5, window.devicePixelRatio || 1);
   cv.style.width = cvW + "px"; cv.style.height = cvH + "px";
   cv.width = Math.round(cvW * dpr); cv.height = Math.round(cvH * dpr);
-  if (!hadCam) { cam.z = zDefault(); const v0 = G.vehicles[0]; centerOn(v0 ? v0.x : W / 2, v0 ? v0.y : H / 2); }
+  if (!hadCam) { cam.z = zDefault(); const v0 = G.vehicles[0]; centerOn(v0 ? v0.x : W / 2, v0 ? v0.y : H / 2); if (STAGE === 0) snapCamera(); }
   else { centerOn(oldCx, oldCy); }
   clampCam();
+  if (wasFit || cam.z <= zMin() * 1.03) snapCamera();     // showing the whole district: keep it fitted and centred after a resize
 }
 window.addEventListener("resize", resize);
+
+/* ---------- city art helpers ---------- */
+function tree(g, x, y, s, r) {
+  g.fillStyle = "rgba(0,0,0,.22)"; g.beginPath(); g.ellipse(x + s * .4, y + s * .55, s * .95, s * .45, 0, 0, 7); g.fill();
+  const c = ["#2f8f46", "#3da552", "#4cb25a", "#58bb4e"][(r() * 4) | 0];
+  g.fillStyle = shade(c, -34); g.beginPath(); g.arc(x, y, s, 0, 7); g.fill();
+  g.fillStyle = c; g.beginPath(); g.arc(x - s * .1, y - s * .15, s * .84, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,.24)"; g.beginPath(); g.arc(x - s * .3, y - s * .36, s * .36, 0, 7); g.fill();
+}
+const BUILD_Q = [];
+function tower(g, x, y, w, h, d, col, r) { BUILD_Q.push({ x, yb: y + h + d, w, hgt: h * 0.9 + d * 1.6, col, seed: (r() * 1e9) | 0 }); }
+function block3d(g, b) {
+  const { x, yb, w, hgt, col } = b, k = 7, rr2 = mulberry(b.seed);
+  g.fillStyle = "rgba(0,0,0,.24)"; g.beginPath(); g.moveTo(x, yb); g.lineTo(x + w, yb); g.lineTo(x + w + k + 9, yb - k + 6); g.lineTo(x + k + 9, yb - k + 6); g.fill();
+  g.fillStyle = shade(col, -26); g.fillRect(x, yb - hgt, w, hgt);                                       // front wall
+  for (let wy = yb - hgt + 4; wy < yb - 5; wy += 6) for (let wx = x + 3; wx < x + w - 4; wx += 6) { g.fillStyle = rr2() < .12 ? "#fde68a" : "#86c4ee"; g.fillRect(wx, wy, 3.4, 3.6); g.fillStyle = "rgba(255,255,255,.45)"; g.fillRect(wx, wy, 3.4, 1); }
+  g.fillStyle = "#3a4558"; g.fillRect(x + w * .4, yb - 6, w * .2, 6);                                    // door
+  g.fillStyle = shade(col, -52); g.beginPath(); g.moveTo(x + w, yb); g.lineTo(x + w + k, yb - k); g.lineTo(x + w + k, yb - hgt - k); g.lineTo(x + w, yb - hgt); g.fill();   // side wall
+  g.fillStyle = shade(col, 18); g.beginPath(); g.moveTo(x, yb - hgt); g.lineTo(x + w, yb - hgt); g.lineTo(x + w + k, yb - hgt - k); g.lineTo(x + k, yb - hgt - k); g.fill();     // roof
+  g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x + k + 1, yb - hgt - k + 1, w - 2, 1.5);
+  g.fillStyle = "#6b7280"; g.fillRect(x + w * .3 + 3, yb - hgt - 4, 7, 4); g.fillStyle = "#9aa3b2"; g.fillRect(x + w * .3 + 3, yb - hgt - 5, 7, 1.5);
+}
+function house(g, x, y, w, h, roof, r) {
+  g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x + 2, y + 3, w, h);
+  g.fillStyle = "#f4ead2"; g.fillRect(x, y + 3, w, h - 3);
+  g.fillStyle = roof; g.fillRect(x - 1, y, w + 2, h * .55);
+  g.fillStyle = "rgba(255,255,255,.3)"; g.fillRect(x - 1, y, w + 2, 2);
+  g.fillStyle = "#7aa6d6"; g.fillRect(x + 2, y + h * .65, 3, 3); g.fillRect(x + w - 5, y + h * .65, 3, 3);
+}
+function lotBase(g, x0, y0, x1, y1) {
+  g.fillStyle = "rgba(0,0,0,.14)"; rr(g, x0 + 2, y0 + 3, x1 - x0, y1 - y0, 10); g.fill();
+  g.fillStyle = "#efe7cc"; rr(g, x0, y0, x1 - x0, y1 - y0, 10); g.fill();
+  g.strokeStyle = "#cdbf94"; g.lineWidth = 1.2; g.stroke();
+  g.fillStyle = "#7dc468"; rr(g, x0 + 4, y0 + 4, x1 - x0 - 8, y1 - y0 - 8, 7); g.fill();
+}
+function fountain(g, x, y, R) {
+  g.fillStyle = "#efe7cc"; g.beginPath(); g.arc(x, y, R + 4, 0, 7); g.fill();
+  g.fillStyle = "#bfb48c"; g.beginPath(); g.arc(x, y, R + 1, 0, 7); g.fill();
+  const gr = g.createRadialGradient(x - R * .3, y - R * .3, 1, x, y, R); gr.addColorStop(0, "#c9ecff"); gr.addColorStop(1, "#3fa3e4");
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R - 1, 0, 7); g.fill();
+  g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, R * .28, 0, 7); g.fill();
+}
+function drawLot(g, x0, y0, x1, y1, kind, r) {
+  lotBase(g, x0, y0, x1, y1);
+  const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, pal = ["#cdbfa8", "#a9bde0", "#e3b4b4", "#b8d8b0", "#e6d8a0", "#b9b4d6", "#e8c39a"];
+  const trees = n => { for (let i = 0; i < n; i++) tree(g, x0 + 10 + r() * (w - 20), y0 + 10 + r() * (h - 20), 6.5 + r() * 3.5, r); };
+  for (let t = x0 + 9; t < x1 - 6; t += 13) { tree(g, t, y0 + 7, 4.6 + r() * 1.6, r); tree(g, t + 5, y1 - 7, 4.6 + r() * 1.6, r); }
+  for (let t = y0 + 18; t < y1 - 14; t += 13) { tree(g, x0 + 7, t, 4.6 + r() * 1.6, r); tree(g, x1 - 7, t, 4.6 + r() * 1.6, r); }
+  if (kind === "stadium") {
+    g.fillStyle = "rgba(0,0,0,.25)"; g.beginPath(); g.ellipse(cx + 3, cy + 4, w * .4, h * .4, 0, 0, 7); g.fill();
+    g.fillStyle = "#2b63b5"; g.beginPath(); g.ellipse(cx, cy, w * .4, h * .4, 0, 0, 7); g.fill();
+    g.fillStyle = "#dfe6f2"; g.beginPath(); g.ellipse(cx, cy, w * .33, h * .33, 0, 0, 7); g.fill();
+    g.fillStyle = "#3aa04a"; g.beginPath(); g.ellipse(cx, cy, w * .26, h * .25, 0, 0, 7); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.8)"; g.lineWidth = 1; g.beginPath(); g.moveTo(cx, cy - h * .25); g.lineTo(cx, cy + h * .25); g.stroke(); g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.stroke();
+    tree(g, x0 + 10, y0 + 12, 6, r); tree(g, x1 - 10, y1 - 12, 6, r); tree(g, x1 - 10, y0 + 12, 6, r); tree(g, x0 + 10, y1 - 12, 6, r);
+  } else if (kind === "hospital") {
+    tower(g, cx - 30, y0 + 9, 38, 38, 12, "#e9eef7", r); tower(g, cx + 12, y0 + 18, 24, 28, 9, "#c9d9ee", r);
+    g.fillStyle = "#fff"; rr(g, cx - 20, y0 + 14, 18, 18, 3); g.fill(); g.fillStyle = "#e11d48"; g.fillRect(cx - 13, y0 + 17, 4, 12); g.fillRect(cx - 17, y0 + 21, 12, 4);
+    g.fillStyle = "#4b5563"; g.fillRect(x0 + 10, y1 - 22, 36, 12); g.fillStyle = "#fff"; for (let i = 0; i < 4; i++) g.fillRect(x0 + 14 + i * 8, y1 - 20, 4, 8);
+    trees(5);
+  } else if (kind === "station") {
+    g.fillStyle = "rgba(0,0,0,.25)"; rr(g, x0 + 11, y0 + 11, w - 16, h * .5, 12); g.fill();
+    const gr = g.createLinearGradient(0, y0 + 8, 0, y0 + 8 + h * .5); gr.addColorStop(0, "#4f9bea"); gr.addColorStop(1, "#1f56b5");
+    g.fillStyle = gr; rr(g, x0 + 8, y0 + 8, w - 16, h * .5, 12); g.fill();
+    g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; for (let i = 1; i < 6; i++) { g.beginPath(); g.moveTo(x0 + 8 + i * (w - 16) / 6, y0 + 10); g.lineTo(x0 + 8 + i * (w - 16) / 6, y0 + 8 + h * .5 - 2); g.stroke(); }
+    g.fillStyle = "#0f3c8a"; rr(g, cx - 26, y0 + 20, 52, 13, 5); g.fill(); g.fillStyle = "#fff"; g.font = "bold 8px sans-serif"; g.textAlign = "center"; g.fillText("BUS STATION", cx, y0 + 30);
+    for (let i = 0; i < 6; i++) { g.fillStyle = i % 2 ? "#2563eb" : "#60a5fa"; g.fillRect(x0 + 14 + i * 14, y1 - 22, 8, 14); }
+    tree(g, x0 + 9, y1 - 10, 5, r); tree(g, x1 - 9, y1 - 10, 5, r);
+  } else if (kind === "fountain") {
+    g.fillStyle = "#efe7cc"; g.fillRect(cx - 3, y0 + 4, 6, h - 8); g.fillRect(x0 + 4, cy - 3, w - 8, 6);
+    fountain(g, cx, cy, 15);
+    for (const [dx, dy] of [[-34, -22], [34, -22], [-34, 22], [34, 22], [-46, 0], [46, 0], [0, -32], [0, 32]]) tree(g, cx + dx, cy + dy, 6 + r() * 2, r);
+    g.fillStyle = "#c2410c"; for (const [dx, dy] of [[-22, -14], [22, 14]]) g.fillRect(cx + dx - 4, cy + dy - 1.5, 8, 3);
+  } else if (kind === "ferris") {
+    g.fillStyle = "#6ec1ef"; g.beginPath(); g.ellipse(x1 - 28, y1 - 20, 20, 11, 0, 0, 7); g.fill();
+    const wx = cx - 8, wy = cy - 4, R = 26;
+    g.strokeStyle = "#e8e8f4"; g.lineWidth = 2; g.beginPath(); g.arc(wx, wy, R, 0, 7); g.stroke(); g.beginPath(); g.arc(wx, wy, R * .55, 0, 7); g.stroke();
+    g.lineWidth = 1; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * R, wy + Math.sin(a) * R); g.stroke(); g.fillStyle = ["#ef4444", "#facc15", "#3b82f6", "#22c55e"][i % 4]; g.beginPath(); g.arc(wx + Math.cos(a) * R, wy + Math.sin(a) * R, 3.4, 0, 7); g.fill(); }
+    g.fillStyle = "#cbd5e1"; g.beginPath(); g.arc(wx, wy, 3, 0, 7); g.fill();
+    for (const [tx, ty] of [[x0 + 12, y0 + 12], [x0 + 10, y1 - 12], [x1 - 12, y0 + 12]]) tree(g, tx, ty, 6, r);
+  } else if (kind === "lake") {
+    g.fillStyle = "#ead7a0"; g.beginPath(); g.ellipse(cx + 4, cy + 4, w * .44, h * .42, 0, 0, 7); g.fill();
+    const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "#58b4ee"); gr.addColorStop(1, "#2a78c8");
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx + 2, cy + 2, w * .4, h * .37, 0, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.moveTo(cx - 14, cy + 10); g.lineTo(cx - 14, cy - 12); g.lineTo(cx + 2, cy + 8); g.fill(); g.fillStyle = "#ef4444"; g.fillRect(cx - 18, cy + 10, 22, 3);
+    g.fillStyle = "#e5e7eb"; g.fillRect(x1 - 20, y0 + 8, 8, 20); g.fillStyle = "#ef4444"; g.fillRect(x1 - 20, y0 + 14, 8, 5);
+    tree(g, x0 + 9, y0 + 10, 6, r); tree(g, x0 + 10, y1 - 10, 6, r);
+  } else if (kind === "park") {
+    g.fillStyle = "#efe7cc"; g.beginPath(); g.ellipse(cx, cy, w * .3, h * .2, 0, 0, 7); g.fill();
+    g.fillStyle = "#8fd078"; g.beginPath(); g.ellipse(cx, cy, w * .27, h * .17, 0, 0, 7); g.fill();
+    trees(16); fountain(g, cx, cy, 8);
+  } else if (kind === "courts") {
+    g.fillStyle = "#d9772b"; g.fillRect(x0 + 10, y0 + 12, 30, 22); g.fillStyle = "#2f9a52"; g.fillRect(x1 - 42, y0 + 12, 30, 22); g.fillStyle = "#3b82c4"; g.fillRect(cx - 14, y1 - 30, 28, 20);
+    g.strokeStyle = "#fff"; g.lineWidth = 1; for (const [a, b, c, d] of [[x0 + 10, y0 + 12, 30, 22], [x1 - 42, y0 + 12, 30, 22], [cx - 14, y1 - 30, 28, 20]]) g.strokeRect(a + 2, b + 2, c - 4, d - 4);
+    trees(5);
+  } else if (kind === "houses") {
+    const roofs = ["#c8553d", "#d98a3a", "#4a7bb7", "#8a5fb0", "#b8453f"];
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) if (r() > .12) house(g, x0 + 9 + j * ((w - 18) / 4), y0 + 9 + i * (h * .46), (w - 18) / 4 - 5, h * .3, roofs[(r() * roofs.length) | 0], r);
+    trees(8);
+  } else { // towers
+    const n = 2 + ((r() * 2) | 0);
+    for (let i = 0; i < n; i++) { const tw = 30 + r() * 12, th = 28 + r() * 16; tower(g, x0 + 8 + i * ((w - 16) / n) + r() * 3, y0 + 8 + r() * (h - th - 26), tw, th, 6 + r() * 7, pal[(r() * pal.length) | 0], r); }
+    trees(9);
+  }
+}
+function crosswalks(g) {
+  g.fillStyle = "rgba(255,255,255,.9)";
+  for (const x of XS) for (const y of YS) {
+    if (OVERPASSES.some(o => o.x === x && o.y === y)) continue;
+    for (const [ax, ay] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      if ((ax > 0 && x >= XS[XS.length - 1]) || (ax < 0 && x <= XS[0]) || (ay > 0 && y >= YS[YS.length - 1]) || (ay < 0 && y <= YS[0])) continue;
+      if (ay && ((ay > 0 && y >= 700 && y < RIVER_B) || (ay < 0 && y > RIVER_T && y <= 850))) continue;
+      for (let k = -4; k <= 4; k++) { const o = k * 6; if (ax) g.fillRect(x + ax * (RH + 5) - 4, y + o - 1.5, 8, 3); else g.fillRect(x + o - 1.5, y + ay * (RH + 5) - 4, 3, 8); }
+    }
+  }
+}
 
 function buildStatic() {
   const c = document.createElement("canvas"); c.width = Math.round(W * SS); c.height = Math.round(H * SS);
   const g = c.getContext("2d"); g.scale(SS, SS);
   const r = mulberry(77);
-  g.fillStyle = "#d9d4c4"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#a9cf93"; g.fillRect(0, 0, W, 14); g.fillRect(0, H - 14, W, 14); g.fillRect(0, 0, 14, H); g.fillRect(W - 14, 0, 14, H);
+  g.fillStyle = "#7cc468"; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 900; i++) { g.fillStyle = r() < .5 ? "rgba(255,255,255,.06)" : "rgba(0,60,0,.06)"; g.beginPath(); g.arc(r() * W, r() * H, 6 + r() * 16, 0, 7); g.fill(); }
   // river
-  g.fillStyle = "#c9dcb0"; g.fillRect(0, RIVER_T - 8, W, RIVER_B - RIVER_T + 16);
+  g.fillStyle = "#ead9a2"; g.fillRect(0, RIVER_T - 9, W, RIVER_B - RIVER_T + 18);
   const wg = g.createLinearGradient(0, RIVER_T, 0, RIVER_B); wg.addColorStop(0, "#5aaee3"); wg.addColorStop(.5, "#3f95d1"); wg.addColorStop(1, "#5aaee3");
   g.fillStyle = wg; g.fillRect(0, RIVER_T, W, RIVER_B - RIVER_T);
   g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 1.5; g.lineCap = "round";
@@ -688,20 +913,13 @@ function buildStatic() {
   const regions = [];
   for (const cx of [190, 370, 550, 730, 910]) for (let rI = 0; rI < 9; rI++) { if (rI === 4) continue; const cy = 175 + 150 * rI; regions.push([cx - 58, cy - 44, cx + 58, cy + 44, cx, cy]); }
   regions.push([40, 42, 1080, 66], [40, 104, 66, 716], [40, 836, 66, 1460], [1046, 104, 1080, 716], [1046, 836, 1080, 1460]);
-  const pal = ["#c9b8a4", "#b8c4d6", "#d6b8b8", "#c4d6b8", "#d6cfa8", "#b9b9c9", "#e0c9a6"];
+  const LAND = { "190,325": "stadium", "730,325": "hospital", "370,625": "station", "370,475": "fountain", "910,925": "ferris", "910,1225": "lake", "550,325": "park", "190,775": "park" };
+  const kinds = ["towers", "towers", "towers", "houses", "houses", "park", "courts"];
   for (const rg of regions) {
     const [x0, y0, x1, y1, cx, cy] = rg;
-    if (cx !== undefined && AIRPORTS.some(a => a.x === cx && a.y === cy)) { drawAirport(g, cx, cy); continue; }
-    if (cx !== undefined && r() < 0.2) { drawPark(g, x0, y0, x1, y1, r); continue; }
-    const cw = 34, ch = 28;
-    for (let x = x0; x + cw <= x1 + 1; x += cw + 4) for (let y = y0; y + ch <= y1 + 1; y += ch + 4) {
-      if (r() < 0.2) continue;
-      const w = cw - r() * 8, h = ch - r() * 7, hh = 4 + r() * 12, col = pal[(r() * pal.length) | 0];
-      g.fillStyle = "rgba(0,0,0,.18)"; g.fillRect(x + 3, y + 3, w, h);
-      g.fillStyle = shade(col, -35); g.fillRect(x, y + hh * 0.25, w, h);
-      g.fillStyle = col; g.fillRect(x, y, w, h - hh * 0.15);
-      g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(x + 4, y + 4, w * .35, h * .25);
-    }
+    if (cx === undefined) { const horiz = x1 - x0 > y1 - y0; for (let t = horiz ? x0 : y0; t < (horiz ? x1 : y1); t += 11 + r() * 5) tree(g, horiz ? t : (x0 + x1) / 2 + (r() - .5) * 8, horiz ? (y0 + y1) / 2 + (r() - .5) * 8 : t, 5.5 + r() * 3, r); continue; }
+    if (AIRPORTS.some(a => a.x === cx && a.y === cy)) { drawAirport(g, cx, cy); continue; }
+    drawLot(g, x0, y0, x1, y1, LAND[cx + "," + cy] || kinds[(r() * kinds.length) | 0], r);
   }
   // bridge shadows on the water
   g.fillStyle = "rgba(0,30,60,.3)";
@@ -710,16 +928,24 @@ function buildStatic() {
   // roads
   const roads = () => { g.beginPath(); XS.forEach(x => { g.moveTo(x, 80); g.lineTo(x, 1470); }); YS.forEach(y => { g.moveTo(80, y); g.lineTo(1040, y); }); };
   g.lineCap = "butt";
-  g.strokeStyle = "#4a5160"; g.lineWidth = ROAD_W; roads(); g.stroke();
-  g.strokeStyle = "#e7e3d0"; g.lineWidth = 2; g.setLineDash([10, 10]); roads(); g.stroke(); g.setLineDash([]);
+  g.strokeStyle = "#e6dcb8"; g.lineWidth = ROAD_W + 7; roads(); g.stroke();
+  g.strokeStyle = "#454c5b"; g.lineWidth = ROAD_W; roads(); g.stroke();
+  g.strokeStyle = "#f2c94c"; g.lineWidth = 2; g.setLineDash([12, 9]); roads(); g.stroke(); g.setLineDash([]);
+  for (const x of XS) for (const y of [738, 776, 814]) {
+    g.fillStyle = "rgba(0,30,60,.35)"; g.fillRect(x - RH - 13 + 9, y + 8, 9, 12); g.fillRect(x + RH + 4 + 9, y + 8, 9, 12);
+    g.fillStyle = "#e3e7ee"; g.fillRect(x - RH - 13, y, 9, 12); g.fillRect(x + RH + 4, y, 9, 12);
+    g.fillStyle = "#aeb6c4"; g.fillRect(x - RH - 13, y + 8, 9, 4); g.fillRect(x + RH + 4, y + 8, 9, 4);
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x - RH - 8, y + 13, 9, 3, 0, 0, 7); g.ellipse(x + RH + 8, y + 13, 9, 3, 0, 0, 7); g.stroke();
+  }
   // road bridges over the river: parapets + lamp posts + piers
   for (const x of XS) {
     g.fillStyle = "#6b7280"; g.fillRect(x - RH - 3, 700, ROAD_W + 6, 150);
     g.fillStyle = "#4a5160"; g.fillRect(x - RH, 700, ROAD_W, 150);
     g.strokeStyle = "#e7e3d0"; g.lineWidth = 2; g.setLineDash([10, 10]); g.beginPath(); g.moveTo(x, 700); g.lineTo(x, 850); g.stroke(); g.setLineDash([]);
-    g.fillStyle = "#e5e7eb"; g.fillRect(x - RH - 4, 700, 4, 150); g.fillRect(x + RH, 700, 4, 150);
+    g.fillStyle = "#8db8e8"; g.fillRect(x - RH - 4, 700, 4, 150); g.fillRect(x + RH, 700, 4, 150); g.fillStyle = "#e8f1fc"; g.fillRect(x - RH - 4, 700, 1.5, 150); g.fillRect(x + RH + 2.5, 700, 1.5, 150);
     for (let y = 718; y < 850; y += 30) { g.fillStyle = "#374151"; g.fillRect(x - RH - 8, y, 5, 3); g.fillRect(x + RH + 3, y, 5, 3); g.fillStyle = "#fde68a"; g.beginPath(); g.arc(x - RH - 8, y + 1.5, 3, 0, 7); g.arc(x + RH + 8, y + 1.5, 3, 0, 7); g.fill(); }
   }
+  crosswalks(g);
   // rail loop (+ viaduct over the river)
   for (const x of [28, 1092]) { g.fillStyle = "#6b7280"; g.fillRect(x - 17, RIVER_T - 22, 34, RIVER_B - RIVER_T + 44); g.fillStyle = "#9ca3af"; g.fillRect(x - 14, RIVER_T - 22, 28, RIVER_B - RIVER_T + 44); }
   const loop = () => { g.beginPath(); LOOP_PTS.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); };
@@ -741,6 +967,7 @@ function buildStatic() {
     g.fillStyle = "#2563eb"; rr(g, n.x + 31, n.y - 65, 24, 12, 3); g.fill();
     g.fillStyle = "#bfdbfe"; g.fillRect(n.x + 35, n.y - 61, 16, 5);
   }
+  BUILD_Q.sort((a, b) => a.yb - b.yb); for (const b of BUILD_Q) block3d(g, b); BUILD_Q.length = 0;
   staticLayer = c;
 }
 function drawPark(g, x0, y0, x1, y1, r) {
@@ -755,27 +982,39 @@ function drawAirport(g, cx, cy) {
   g.fillStyle = "#cbd5e1"; rr(g, cx - 34, cy - 43, 68, 12, 3); g.fill();
   g.fillStyle = "#38bdf8"; for (let i = 0; i < 7; i++) g.fillRect(cx - 30 + i * 9, cy - 41, 6, 6);
   g.fillStyle = "#ef4444"; g.fillRect(cx + 34, cy - 47, 3, 10);
-  g.fillStyle = "#475569"; g.font = "bold 10px sans-serif"; g.textAlign = "center"; g.fillText("AIRPORT", cx, cy + 36);
+  g.fillStyle = "#1e63c8"; rr(g, cx - 27, cy + 24, 54, 15, 7); g.fill(); g.fillStyle = "#fff"; g.font = "bold 9px sans-serif"; g.textAlign = "center"; g.fillText("✈ AIRPORT", cx, cy + 35);
 }
 // Flyover decks: drawn over the vehicles driving on the road underneath
 function drawOverpasses() {
   for (const o of OVERPASSES) {
-    // dark underpass mouths on the road passing beneath
     const hw = RH + 4;
-    ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fillRect(o.x - hw - 9, o.y - RH, 9, ROAD_W); ctx.fillRect(o.x + hw, o.y - RH, 9, ROAD_W);
-    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(o.x - hw, o.y - RH, hw * 2, ROAD_W);
-    // deck shadow, deck, parapets, centre line
-    ctx.fillStyle = "rgba(0,0,0,.28)"; ctx.fillRect(o.x - RH + 8, o.y - 82 + 8, ROAD_W, 164);
-    ctx.fillStyle = "#6b7280"; ctx.fillRect(o.x - hw, o.y - 82, hw * 2, 164);
+    // tunnel portals on the road passing beneath: hazard-striped concrete frame + dark mouth
+    for (const sd of [-1, 1]) {
+      const px = sd < 0 ? o.x - hw - 12 : o.x + hw;
+      const gt = ctx.createLinearGradient(sd < 0 ? px + 12 : px, 0, sd < 0 ? px : px + 12, 0); gt.addColorStop(0, "rgba(0,0,0,.78)"); gt.addColorStop(1, "rgba(0,0,0,.15)");
+      ctx.fillStyle = gt; ctx.fillRect(px, o.y - RH, 12, ROAD_W);
+      ctx.fillStyle = "#cfd4dc"; ctx.fillRect(px + (sd < 0 ? 0 : 9), o.y - RH - 3, 3, ROAD_W + 6);
+      for (let k = 0; k < 8; k++) { ctx.fillStyle = k % 2 ? "#161616" : "#fbbf24"; ctx.fillRect(px + (sd < 0 ? 0 : 9), o.y - RH + k * ROAD_W / 8, 3, ROAD_W / 8); }
+    }
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(o.x - hw, o.y - RH, hw * 2, ROAD_W);
+    // columns beside the underpass, with shadows
+    for (const dx of [-hw - 6, hw + 1]) for (const dy of [-RH - 8, RH + 1]) {
+      ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(o.x + dx + 5, o.y + dy + 5, 8, 8);
+      ctx.fillStyle = "#d9dde5"; ctx.fillRect(o.x + dx, o.y + dy, 8, 8); ctx.fillStyle = "#9aa3b2"; ctx.fillRect(o.x + dx + 5, o.y + dy, 3, 8);
+    }
+    // deck: long soft shadow, concrete edge (raised look), road surface, blue rails
+    ctx.fillStyle = "rgba(0,0,0,.3)"; ctx.fillRect(o.x - RH + 11, o.y - 82 + 11, ROAD_W + 2, 164);
+    ctx.fillStyle = "#9aa3b2"; ctx.fillRect(o.x - hw - 2, o.y - 82, hw * 2 + 4, 164);
     ctx.fillStyle = "#4a5160"; ctx.fillRect(o.x - RH, o.y - 82, ROAD_W, 164);
-    ctx.strokeStyle = "#e7e3d0"; ctx.lineWidth = 2; ctx.setLineDash([10, 10]); ctx.beginPath(); ctx.moveTo(o.x, o.y - 82); ctx.lineTo(o.x, o.y + 82); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "#e5e7eb"; ctx.fillRect(o.x - hw, o.y - 82, 5, 164); ctx.fillRect(o.x + hw - 5, o.y - 82, 5, 164);
-    ctx.fillStyle = "#fde68a"; for (const dy of [-66, -22, 22, 66]) { ctx.beginPath(); ctx.arc(o.x - hw - 3, o.y + dy, 3.2, 0, 7); ctx.arc(o.x + hw + 3, o.y + dy, 3.2, 0, 7); ctx.fill(); }
-    // ramp ends (darker = descending)
-    const gr = ctx.createLinearGradient(0, o.y - 82, 0, o.y - 46); gr.addColorStop(0, "rgba(0,0,0,.35)"); gr.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gr; ctx.fillRect(o.x - RH, o.y - 82, ROAD_W, 36);
-    const gr2 = ctx.createLinearGradient(0, o.y + 82, 0, o.y + 46); gr2.addColorStop(0, "rgba(0,0,0,.35)"); gr2.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = gr2; ctx.fillRect(o.x - RH, o.y + 46, ROAD_W, 36);
+    ctx.strokeStyle = "#f2c94c"; ctx.lineWidth = 2; ctx.setLineDash([12, 9]); ctx.beginPath(); ctx.moveTo(o.x, o.y - 82); ctx.lineTo(o.x, o.y + 82); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#8db8e8"; ctx.fillRect(o.x - hw, o.y - 82, 5, 164); ctx.fillRect(o.x + hw - 5, o.y - 82, 5, 164);
+    ctx.fillStyle = "#e8f1fc"; ctx.fillRect(o.x - hw, o.y - 82, 1.6, 164); ctx.fillRect(o.x + hw - 1.6, o.y - 82, 1.6, 164);
+    ctx.fillStyle = "#fde68a"; for (const dy of [-66, -22, 22, 66]) { ctx.beginPath(); ctx.arc(o.x - hw - 5, o.y + dy, 3.2, 0, 7); ctx.arc(o.x + hw + 5, o.y + dy, 3.2, 0, 7); ctx.fill(); }
+    // ramps: shaded where the deck meets the ground
+    const gr = ctx.createLinearGradient(0, o.y - 82, 0, o.y - 40); gr.addColorStop(0, "rgba(0,0,0,.4)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr; ctx.fillRect(o.x - RH, o.y - 82, ROAD_W, 42);
+    const gr2 = ctx.createLinearGradient(0, o.y + 82, 0, o.y + 40); gr2.addColorStop(0, "rgba(0,0,0,.4)"); gr2.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = gr2; ctx.fillRect(o.x - RH, o.y + 40, ROAD_W, 42);
   }
 }
 // Is this vehicle currently up on a bridge or flyover?
@@ -819,8 +1058,22 @@ function drawPerson(x, y, col, a) {
   ctx.fillStyle = "#3b2a20"; ctx.beginPath(); ctx.arc(x, y - 7, 3.4, Math.PI, 0); ctx.fill();
   ctx.globalAlpha = 1;
 }
+// locked (not yet built) parts of the city are covered by a dark "future district" veil with a dashed frontier
+function drawFog() {
+  const R = reg; if (!R || (R.x0 <= 0 && R.y0 <= 0 && R.x1 >= W && R.y1 >= H)) return;
+  ctx.fillStyle = "rgba(9,16,34,.82)";
+  ctx.fillRect(0, 0, W, R.y0); ctx.fillRect(0, R.y1, W, H - R.y1); ctx.fillRect(0, R.y0, R.x0, R.y1 - R.y0); ctx.fillRect(R.x1, R.y0, W - R.x1, R.y1 - R.y0);
+  ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3; ctx.setLineDash([14, 10]); ctx.strokeRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0); ctx.setLineDash([]);
+  ctx.font = "bold 22px 'Segoe UI',sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillStyle = "rgba(253,224,71,.95)";
+  const g = NEXT_GOAL[STAGE];
+  if (g) {
+    if (R.x1 < W - 120) ctx.fillText("🔒 Grow your fleet to expand", R.x1 + (W - R.x1) / 2, (R.y0 + R.y1) / 2 - 12), ctx.fillText(g, R.x1 + (W - R.x1) / 2, (R.y0 + R.y1) / 2 + 16);
+    else if (R.y1 < H - 100) ctx.fillText("🔒 " + g + " to expand", (R.x0 + R.x1) / 2, R.y1 + (H - R.y1) / 2);
+  }
+}
 function drawCrowds(vl, vt, vr, vb) {
   for (const s of ALL_STOPS) {
+    if (!s.act) continue;
     if (s.x < vl - 80 || s.x > vr + 80 || s.y < vt - 80 || s.y > vb + 80) continue;
     for (let i = 0; i < s.pax; i++) drawPerson(s.spot.x - 10 + (i % 3) * 10, s.spot.y - 6 + ((i / 3) | 0) * 11, PAX_COLS[(i + ((s.x + s.y) | 0)) % PAX_COLS.length], 1);
   }
@@ -836,6 +1089,7 @@ function draw() {
   ctx.setTransform(k, 0, 0, k, -cam.l * k, -cam.t * k);
   const vl = cam.l, vt = cam.t, vr = cam.l + cvW / cam.z, vb = cam.t + cvH / cam.z;
   if (staticLayer) ctx.drawImage(staticLayer, 0, 0, W, H);
+  drawFog();
   const inView = v => v.x > vl - 120 && v.x < vr + 120 && v.y > vt - 120 && v.y < vb + 120;
   const vis = G.vehicles.filter(v => inView(v) && v.type !== "plane");
   const low = vis.filter(v => !onDeck(v)).sort((a, b) => a.y - b.y), high = vis.filter(onDeck).sort((a, b) => a.y - b.y);
@@ -859,67 +1113,218 @@ function draw() {
 }
 
 /* ============================ UI ============================ */
-const content = $("#content");
-function setTab(t) {
-  activeTab = t;
-  $("#tabFleet").classList.toggle("act", t === "fleet"); $("#tabShop").classList.toggle("act", t === "shop");
-  buildPanel(); content.scrollTop = 0;
+// Bottom panel: Map mode = tabs [Transports | Boosters | City]; tapping a transport's Upgrade opens that transport's list
+// of vehicles with their 5 upgrades. Shop mode = buy / merge vehicles.
+const ui = { open: true, mode: "map", tab: "trans", detail: null };
+const content = $("#content"), panel = $("#panel"), ptabs = $("#ptabs");
+const SHORT = { bike: "Bike", taxi: "Taxi", bus: "Bus", train: "Train", plane: "Plane" };
+const BASE_RATE = { bike: 3.4, taxi: 20481, bus: 7.23e7, train: 3.08e11, plane: 4.58e4 };   // measured coins/s of one fresh vehicle (full map)
+const effFactor = v => seatsEff(v) * Math.pow(2, v.lv.over) * (1 + 0.75 * (v.lv.speed + v.lv.fuel + v.lv.maint) / 30);
+const estRate = v => BASE_RATE[v.type] * starMult() * effFactor(v) / TYPES[v.type].seats;   // expected coins/s of a vehicle
+const kindRate = t => G.vehicles.reduce((s, v) => s + (v.type === t ? estRate(v) : 0), 0);
+function upgGain(v, k) {
+  if (v.lv[k] >= UPG[k].max) return 0;
+  const a = effFactor(v); v.lv[k]++; const b = effFactor(v); v.lv[k]--;
+  return estRate(v) * (b / a - 1);
 }
-$("#goal").onclick = e => setTab(e.currentTarget.dataset.tab || "fleet");
-$("#tabFleet").onclick = () => setTab("fleet");
-$("#tabShop").onclick = () => setTab("shop");
-function buildPanel() { activeTab === "fleet" ? buildFleet() : buildShop(); refreshUI(); }
+function kindBest(t) {      // cheapest upgrade available on any vehicle of this kind
+  let best = null;
+  for (const v of G.vehicles) if (v.type === t) for (const k of UPG_KEYS) { if (v.lv[k] >= UPG[k].max) continue; const c = upgCost(v, k); if (!best || c < best.c) best = { v, k, c }; }
+  return best;
+}
+const lvSum = v => UPG_KEYS.reduce((s, k) => s + v.lv[k], 0);
+const cn = `<i class="cn"></i>`;
 
-function costText(t) {
-  const T = TYPES[t];
-  if (T.merge) return `<span class="rec">Merge ${T.merge.n} fully upgraded ${TYPES[T.merge.from].name}s</span> (they leave the street)`;
-  return t === "plane" ? `<span class="rec">Costs coins</span> (+40% each)` : `<span class="rec">Costs coins</span>`;
+function openUI(mode, tab, detail) {
+  if (mode) ui.mode = mode; if (tab) ui.tab = tab; if (detail !== undefined) ui.detail = detail;
+  ui.open = true; applyPanel();
 }
-function prestigeHTML() {
-  const stars = G.stars || 0;
-  return `<div class="card shopcard prest" id="prest"><div class="ci" style="font-size:34px;display:grid;place-items:center">⭐</div>
-    <div class="meta"><b>Prestige ${stars ? "(⭐ " + stars + " · ×" + starMult().toFixed(1) + ")" : ""}</b>
-    <small>Own 5 fully upgraded Jet Planes + a fully upgraded Metro Train, everything maxed. Restart with <span class="rec">+50% income forever</span>.</small>
-    <small id="prestReq"></small></div><button class="buy" id="prestBtn"></button></div>`;
+function applyPanel() {
+  panel.style.display = ui.open ? "flex" : "none";
+  $("#navMap").classList.toggle("act", ui.open && ui.mode === "map");
+  $("#navShop").classList.toggle("act", ui.open && ui.mode === "shop");
+  resize(); buildPanel();
 }
-function buildShop() {
-  let html = `<div class="rules">Max ${MAXV} of each vehicle. Only fully upgraded vehicles can merge: 4 bikes → taxi, 5 taxis → bus, 5 buses → train. One fresh taxi out-earns 5 maxed bikes! Jet Plane costs $10M.</div>`;
-  for (const t of TYPE_ORDER) {
-    const T = TYPES[t];
-    html += `<div class="card shopcard" data-type="${t}">
-      <img class="ci" src="${iconURL(t)}" alt="">
-      <div class="meta"><b>${T.name} <span class="own"></span></b><small>${costText(t)}</small>
-      <small>${T.seats} seats · $${T.fare}/seat</small><div class="bar"><i class="pf"></i></div></div>
-      <button class="buy"></button></div>`;
-  }
-  html += prestigeHTML();
-  content.innerHTML = html;
-  content.querySelectorAll(".buy").forEach(b => b.onclick = () => b.id === "prestBtn" ? doPrestige() : buyVehicle(b.closest(".card").dataset.type));
-}
-function buildFleet() {
+$("#navMap").onclick = () => { if (ui.open && ui.mode === "map") ui.open = false; else { ui.open = true; ui.mode = "map"; } applyPanel(); };
+$("#navShop").onclick = () => { if (ui.open && ui.mode === "shop") ui.open = false; else { ui.open = true; ui.mode = "shop"; } applyPanel(); };
+$("#plusBtn").onclick = () => openUI("map", "boost", null);
+$("#goal").onclick = e => e.currentTarget.dataset.tab === "shop" ? openUI("shop") : openUI("map", "trans", null);
+
+function buildPanel() {
+  if (!ui.open) return;
   const keep = content.scrollTop;
-  if (fleetFilter !== "all" && !ownedCount(fleetFilter)) fleetFilter = "all";
-  let html = `<div class="filters"><span class="chip ${fleetFilter === "all" ? "act" : ""}" data-f="all">All</span>`;
-  for (const t of TYPE_ORDER) if (ownedCount(t)) html += `<span class="chip ${fleetFilter === t ? "act" : ""}" data-f="${t}"><img src="${iconURL(t)}" alt="">${ownedCount(t)}/${MAXV}</span>`;
-  html += `<button class="bulk" id="bulk">⚡ Auto-upgrade</button></div>`;
-  const list = G.vehicles.filter(v => fleetFilter === "all" || v.type === fleetFilter);
-  for (const v of list) {
-    const T = TYPES[v.type];
-    html += `<div class="card" data-id="${v.id}">
-      <div class="ch"><img class="ci" src="${iconURL(v.type)}" alt=""><div><b>${T.name} #${v.id}</b><small class="st"></small></div>
+  if (ui.mode === "shop") {
+    ptabs.innerHTML = `<div class="ptitle"><span style="font-size:26px">🏪</span>Shop</div><button class="xbtn" id="xBtn">✕</button>`;
+    buildShop();
+  } else if (ui.detail) {
+    if (!ownedCount(ui.detail)) ui.detail = null;
+  }
+  if (ui.mode === "map") {
+    if (ui.detail) {
+      ptabs.innerHTML = `<button class="backbtn" id="backBtn">‹</button><div class="ptitle"><img src="${iconURL(ui.detail)}" alt="">${TYPES[ui.detail].name}</div><button class="xbtn" id="xBtn">✕</button>`;
+      buildDetail(ui.detail);
+    } else {
+      const tabs = [["trans", "🚗", "Transports"], ["boost", "⚡", "Boosters"], ["city", "🏙️", "City"]];
+      ptabs.innerHTML = tabs.map(([k, ic, nm]) => `<button class="ptab ${ui.tab === k ? "act" : ""}" data-tab="${k}"><b>${ic}</b>${nm}${k === "city" && canPrestige() ? `<span class="badge">⭐</span>` : ""}</button>`).join("") + `<button class="xbtn" id="xBtn">✕</button>`;
+      ui.tab === "trans" ? buildTrans() : ui.tab === "boost" ? buildBoost() : buildCity();
+    }
+  }
+  content.scrollTop = keep; refreshUI();
+}
+ptabs.addEventListener("click", e => {
+  if (e.target.closest("#xBtn")) { ui.open = false; applyPanel(); return; }
+  if (e.target.closest("#backBtn")) { ui.detail = null; buildPanel(); content.scrollTop = 0; return; }
+  const t = e.target.closest(".ptab"); if (t) { ui.tab = t.dataset.tab; buildPanel(); content.scrollTop = 0; }
+});
+
+/* ---- Transports tab ---- */
+function buildTrans() {
+  let html = "";
+  for (const t of TYPE_ORDER) {
+    html += `<div class="trow" data-t="${t}"><img class="ti" src="${iconURL(t)}" alt="">
+      <div class="tn"><b>${SHORT[t]}</b><span class="lvb"></span><small class="own"></small></div>
+      <div class="tr"><div class="inc"></div><div class="dl"></div></div><button class="gbtn"></button></div>`;
+  }
+  content.innerHTML = html;
+}
+function refreshTrans() {
+  content.querySelectorAll(".trow[data-t]").forEach(row => {
+    const t = row.dataset.t, own = ownedCount(t), btn = row.querySelector(".gbtn");
+    row.classList.toggle("locked", !own);
+    row.querySelector(".own").textContent = own ? `${own}/${MAXV} owned` + (maxedCount(t) ? ` · ${maxedCount(t)} maxed` : "") : (TYPES[t].merge ? `Merge ${TYPES[t].merge.n} maxed ${TYPES[t].merge.from === "bus" ? "Buses" : SHORT[TYPES[t].merge.from] + "s"}` : "Buy in the Shop");
+    if (!own) {
+      row.querySelector(".lvb").textContent = "Locked";
+      row.querySelector(".inc").innerHTML = ""; row.querySelector(".dl").textContent = "";
+      btn.innerHTML = "Shop"; btn.className = "gbtn off"; btn.disabled = false; return;
+    }
+    const vs = G.vehicles.filter(v => v.type === t), lv = Math.round(vs.reduce((s, v) => s + lvSum(v), 0) / vs.length);
+    row.querySelector(".lvb").textContent = "Lv. " + lv;
+    row.querySelector(".inc").innerHTML = `${cn}${fmt(kindRate(t))}/sec`;
+    const b = kindBest(t);
+    if (!b) { row.querySelector(".dl").textContent = "All maxed!"; btn.innerHTML = "MAX"; btn.className = "gbtn max"; return; }
+    row.querySelector(".dl").textContent = "⬆ +" + fmt(upgGain(b.v, b.k));
+    btn.innerHTML = `Upgrade<small>${cn}${fmt(b.c)}</small>`; btn.className = "gbtn" + (G.coins >= b.c ? "" : " off");
+  });
+}
+
+/* ---- one transport kind: list of its vehicles and their upgrades ---- */
+function buildDetail(t) {
+  let html = `<div class="vsum"><div class="rules" id="dSum"></div><button class="gbtn" id="kindAuto">⚡ Auto<small>upgrade</small></button></div>`;
+  for (const v of G.vehicles.filter(x => x.type === t)) {
+    html += `<div class="vcard" data-id="${v.id}">
+      <div class="ch"><img class="ci" src="${iconURL(v.type)}" alt=""><div><b>${TYPES[t].name} #${v.id}</b><small class="st"></small></div>
       <div class="earn"><span class="ea"></span><small class="ei"></small></div></div>
       <div class="bar"><i></i></div>
       <div class="ups">${UPG_KEYS.map(k => `<button data-k="${k}"><u></u><i>${UPG[k].ic}</i><span>${UPG[k].name}</span><em></em><b></b></button>`).join("")}</div></div>`;
   }
-  if (!list.length) html += `<div class="card">No vehicles yet. Visit the shop!</div>`;
-  content.innerHTML = html; content.scrollTop = keep;
-  content.querySelectorAll(".chip").forEach(c => c.onclick = () => { fleetFilter = c.dataset.f; buildFleet(); refreshUI(); });
-  $("#bulk").onclick = autoUpgrade;
+  content.innerHTML = html;
 }
+function refreshDetail(t) {
+  const vs = G.vehicles.filter(v => v.type === t);
+  const sum = $("#dSum"); if (sum) sum.innerHTML = `${cn}<b>${fmt(kindRate(t))}/sec</b> · ${vs.length}/${MAXV} owned · ${maxedCount(t)} maxed`;
+  const ka = $("#kindAuto"); if (ka) ka.className = "gbtn" + (vs.some(v => UPG_KEYS.some(k => v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins)) ? "" : " off");
+  content.querySelectorAll(".vcard").forEach(card => {
+    const v = G.vehicles.find(x => x.id === +card.dataset.id); if (!v) return;
+    card.classList.toggle("broken", v.state === "repair");
+    let st = STATE_TXT[v.state] + " · " + seatsEff(v) + " seats"; if (v.state === "repair" || v.state === "refuel") st = STATE_TXT[v.state] + " " + fmtTime(v.timer);
+    card.querySelector(".st").textContent = st;
+    card.querySelector(".ea").innerHTML = cn + fmt(v.earned);
+    card.querySelector(".ei").textContent = v.trips + " trips";
+    card.querySelector(".bar i").style.width = (clamp(v.fuelLeft / tank(v), 0, 1) * 100) + "%";
+    let bestK = null, bestC = Infinity;
+    for (const k of UPG_KEYS) if (v.lv[k] < UPG[k].max) { const c = upgCost(v, k); if (c <= G.coins && c < bestC) { bestC = c; bestK = k; } }
+    card.querySelectorAll(".ups button").forEach(b => {
+      b.classList.toggle("best", b.dataset.k === bestK);
+      const k = b.dataset.k, mx = v.lv[k] >= UPG[k].max, cost = mx ? 0 : upgCost(v, k);
+      b.querySelector("em").textContent = upgInfo(v, k);
+      b.querySelector("u").textContent = "Lv " + v.lv[k];
+      b.querySelector("b").textContent = mx ? "MAX" : fmt(cost);
+      b.classList.toggle("max", mx); b.classList.toggle("can", !mx && G.coins >= cost); b.disabled = mx;
+    });
+  });
+}
+
+/* ---- Boosters tab ---- */
+function buildBoost() {
+  content.innerHTML = `
+    <div class="trow" data-b="rush"><div class="tico">🚀</div><div class="tn"><b>Rush ×2</b><small>Double income for 30 seconds</small></div><button class="gbtn" id="bRush"></button></div>
+    <div class="trow" data-b="tip"><div class="tico">💡</div><div class="tn"><b>Tap tips</b><small>Instant coins: 15% of your income per second</small></div><button class="gbtn" id="bTip">Collect<small id="bTipAmt"></small></button></div>
+    <div class="trow" data-b="auto"><div class="tico">⚡</div><div class="tn"><b>Auto-upgrade</b><small>Buys the best-value upgrades for every vehicle</small></div><button class="gbtn" id="bAuto">Buy all</button></div>`;
+}
+function refreshBoost() {
+  const rb = $("#bRush"), now = Date.now();
+  if (now < G.rushEnd) { rb.innerHTML = "ACTIVE<small>" + fmtTime((G.rushEnd - now) / 1000) + "</small>"; rb.className = "gbtn max"; }
+  else if (now < G.rushReadyAt) { rb.innerHTML = "Cooldown<small>" + fmtTime((G.rushReadyAt - now) / 1000) + "</small>"; rb.className = "gbtn off"; }
+  else { rb.innerHTML = "Go!<small>30 s</small>"; rb.className = "gbtn"; }
+  $("#bTipAmt").innerHTML = cn + fmt(Math.max(2, incomeRate * 0.15) * rushMult());
+  $("#bAuto").className = "gbtn" + (G.vehicles.some(v => UPG_KEYS.some(k => v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins)) ? "" : " off");
+}
+
+/* ---- City tab: districts + prestige ---- */
+function buildCity() {
+  let html = `<div class="section">City districts</div>`;
+  DISTRICTS.forEach((d, i) => {
+    html += `<div class="trow" data-d="${i}" style="cursor:default"><div class="tico">🏙️</div><div class="tn"><b>${d.name}</b><small class="dst"></small></div><div class="lvb dbadge"></div></div>`;
+  });
+  const stars = G.stars || 0;
+  html += `<div class="section">Prestige</div>
+    <div class="trow" style="cursor:default"><div class="tico">⭐</div><div class="tn"><b>Prestige ${stars ? "· ⭐ " + stars + " (×" + starMult().toFixed(1) + ")" : ""}</b>
+    <small>Own 5 maxed Jet Planes + a maxed Metro Train, everything maxed. Restart with +50% income forever.</small><small id="prestReq"></small></div>
+    <button class="buy" id="prestBtn"></button></div>`;
+  content.innerHTML = html;
+}
+function refreshCity() {
+  content.querySelectorAll(".trow[data-d]").forEach(r => {
+    const i = +r.dataset.d, done = i <= STAGE;
+    r.querySelector(".dst").textContent = done ? (i === STAGE ? "You are here" : "Unlocked ✓") : "🔒 " + NEXT_GOAL[i - 1];
+    r.querySelector(".dbadge").textContent = done ? "Open" : "Locked"; r.style.opacity = done ? 1 : .6;
+  });
+  const pb = $("#prestBtn");
+  if (pb) {
+    const can = canPrestige(); pb.innerHTML = can ? "⭐ Prestige<small>Ready!</small>" : "Locked<small>keep going</small>"; pb.classList.toggle("can", can); pb.disabled = !can;
+    $("#prestReq").textContent = `Planes ${ownedCount("plane")}/${MAXV} · maxed ${maxedCount("plane")} · maxed trains ${maxedCount("train")}/1`;
+  }
+}
+
+/* ---- Shop ---- */
+function costText(t) {
+  const T = TYPES[t];
+  if (T.merge) return `Merge ${T.merge.n} fully upgraded ${SHORT[T.merge.from]}s (they leave the street)`;
+  return t === "plane" ? "Costs coins (+40% each)" : "Costs coins";
+}
+function buildShop() {
+  let html = `<div class="rules">Max ${MAXV} of each. Only fully upgraded vehicles can merge. One fresh taxi out-earns 5 maxed bikes! Jet Plane costs $10M.</div>`;
+  for (const t of TYPE_ORDER) {
+    const T = TYPES[t];
+    html += `<div class="trow" data-type="${t}" style="cursor:default"><img class="ti" src="${iconURL(t)}" alt="">
+      <div class="tn"><b>${SHORT[t]} <span class="lvb own"></span></b><small>${costText(t)}</small><small>${T.seats} seats · $${T.fare}/seat</small><div class="pbar"><i class="pf"></i></div></div>
+      <button class="buy"></button></div>`;
+  }
+  content.innerHTML = html;
+}
+function refreshShop() {
+  content.querySelectorAll(".trow[data-type]").forEach(card => {
+    const t = card.dataset.type, st = shopState(t), btn = card.querySelector(".buy");
+    card.querySelector(".own").textContent = `${ownedCount(t)}/${MAXV}`;
+    btn.innerHTML = `${st.label}<small>${st.sub}</small>`;
+    btn.classList.toggle("can", st.ok); btn.disabled = !st.ok;
+    const T = TYPES[t], pct = ownedCount(t) >= MAXV ? 1 : T.merge ? maxedCount(T.merge.from) / T.merge.n : G.coins / buyCost(t);
+    card.querySelector(".pf").style.width = (clamp(pct, 0, 1) * 100) + "%";
+  });
+}
+
+/* ---- clicks inside the panel ---- */
 content.addEventListener("click", e => {
-  const b = e.target.closest(".ups button"); if (!b) return;
-  const v = G.vehicles.find(x => x.id === +b.closest(".card").dataset.id);
-  if (v) { buyUpgrade(v, b.dataset.k); refreshUI(); updateHeader(); }
+  const ub = e.target.closest(".ups button");
+  if (ub) { const v = G.vehicles.find(x => x.id === +ub.closest(".vcard").dataset.id); if (v) { const k = ub.dataset.k; if (!buyUpgrade(v, k) && v.lv[k] < UPG[k].max) toast(`Need $${fmt(upgCost(v, k) - G.coins)} more`); refreshUI(); updateHeader(); } return; }
+  if (e.target.closest("#kindAuto")) { autoUpgrade(ui.detail); return; }
+  if (e.target.closest("#bRush")) { doRush(); refreshUI(); return; }
+  if (e.target.closest("#bTip")) { doTip(); refreshUI(); return; }
+  if (e.target.closest("#bAuto")) { autoUpgrade(); return; }
+  if (e.target.closest("#prestBtn")) { doPrestige(); return; }
+  const buy = e.target.closest(".buy"); if (buy) { buyVehicle(buy.closest(".trow").dataset.type); return; }
+  const row = e.target.closest(".trow[data-t]");
+  if (row) { const t = row.dataset.t; if (ownedCount(t)) { ui.detail = t; buildPanel(); content.scrollTop = 0; } else openUI("shop"); }
 });
 
 function buyVehicle(type) {
@@ -943,7 +1348,6 @@ function buyVehicle(type) {
   }
   buildPanel(); updateHeader(); save();
 }
-const lvSum = v => UPG_KEYS.reduce((s, k) => s + v.lv[k], 0);
 function buyUpgrade(v, k) {
   if (v.lv[k] >= UPG[k].max) return false;
   const c = upgCost(v, k); if (G.coins < c) return false;
@@ -951,11 +1355,11 @@ function buyUpgrade(v, k) {
   if (k === "fuel") v.fuelLeft = Math.min(v.fuelLeft + 2, tank(v));
   return true;
 }
-function autoUpgrade() {
+function autoUpgrade(onlyType) {
   let n = 0;
   while (n < 100) {
     let best = null, bc = Infinity;
-    for (const v of G.vehicles) for (const k of UPG_KEYS) { if (v.lv[k] >= UPG[k].max) continue; const raw = upgCost(v, k); const c = raw / TYPES[v.type].val; if (raw <= G.coins && c < bc) { bc = c; best = [v, k]; } }
+    for (const v of G.vehicles) { if (onlyType && v.type !== onlyType) continue; for (const k of UPG_KEYS) { if (v.lv[k] >= UPG[k].max) continue; const raw = upgCost(v, k); const c = raw / TYPES[v.type].val; if (raw <= G.coins && c < bc) { bc = c; best = [v, k]; } } }
     if (!best || !buyUpgrade(best[0], best[1])) break; n++;
   }
   toast(n ? `Bought ${n} upgrade${n > 1 ? "s" : ""}!` : "Not enough coins for any upgrade.");
@@ -971,39 +1375,12 @@ function upgInfo(v, k) {
   }
 }
 function refreshUI() {
-  if (activeTab === "fleet") {
-    content.querySelectorAll(".card[data-id]").forEach(card => {
-      const v = G.vehicles.find(x => x.id === +card.dataset.id); if (!v) return;
-      card.classList.toggle("broken", v.state === "repair");
-      let st = STATE_TXT[v.state] + " · " + seatsEff(v) + " seats"; if (v.state === "repair" || v.state === "refuel") st = STATE_TXT[v.state] + " " + fmtTime(v.timer);
-      card.querySelector(".st").textContent = st;
-      card.querySelector(".ea").textContent = "$" + fmt(v.earned);
-      card.querySelector(".ei").textContent = v.trips + " trips";
-      card.querySelector(".bar i").style.width = (clamp(v.fuelLeft / tank(v), 0, 1) * 100) + "%";
-      card.querySelectorAll(".ups button").forEach(b => {
-        const k = b.dataset.k, mx = v.lv[k] >= UPG[k].max, cost = mx ? 0 : upgCost(v, k);
-        b.querySelector("em").textContent = upgInfo(v, k);
-        b.querySelector("u").textContent = "Lv " + v.lv[k];
-        b.querySelector("b").textContent = mx ? "MAX" : "$" + fmt(cost);
-        b.classList.toggle("max", mx); b.classList.toggle("can", !mx && G.coins >= cost); b.disabled = mx;
-      });
-    });
-    const bulk = $("#bulk"); if (bulk) bulk.disabled = !G.vehicles.some(v => UPG_KEYS.some(k => v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins));
-  } else {
-    const pb = $("#prestBtn");
-    if (pb) {
-      const can = canPrestige(); pb.innerHTML = can ? "⭐ Prestige<small>Ready!</small>" : "Locked<small>keep going</small>"; pb.classList.toggle("can", can); pb.disabled = !can;
-      $("#prestReq").textContent = `Planes ${ownedCount("plane")}/${MAXV} · maxed ${maxedCount("plane")} · maxed trains ${maxedCount("train")}/1`;
-    }
-    content.querySelectorAll(".shopcard[data-type]").forEach(card => {
-      const t = card.dataset.type, st = shopState(t), btn = card.querySelector(".buy");
-      card.querySelector(".own").textContent = `(${ownedCount(t)}/${MAXV})`;
-      btn.innerHTML = `${st.label}<small>${st.sub}</small>`;
-      btn.classList.toggle("can", st.ok); btn.disabled = !st.ok;
-      const T = TYPES[t], pct = ownedCount(t) >= MAXV ? 1 : T.merge ? maxedCount(T.merge.from) / T.merge.n : G.coins / buyCost(t);
-      card.querySelector(".pf").style.width = (clamp(pct, 0, 1) * 100) + "%";
-    });
-  }
+  if (!ui.open) return;
+  if (ui.mode === "shop") refreshShop();
+  else if (ui.detail) refreshDetail(ui.detail);
+  else if (ui.tab === "trans") refreshTrans();
+  else if (ui.tab === "boost") refreshBoost();
+  else refreshCity();
 }
 function updateHeader() {
   $("#coins").textContent = fmt(G.coins);
@@ -1012,35 +1389,36 @@ function updateHeader() {
   let ready = 0;
   for (const v of G.vehicles) for (const k of UPG_KEYS) if (v.lv[k] < UPG[k].max && upgCost(v, k) <= G.coins) ready++;
   const mergeReady = TYPE_ORDER.some(t => TYPES[t].merge && shopState(t).ok);
-  $("#tabFleet").innerHTML = "🚗 Fleet" + (ready ? ` <span class="badge">⬆ ${Math.min(ready, 99)}</span>` : "");
-  $("#tabShop").innerHTML = "🛒 Shop" + (mergeReady ? ` <span class="badge">merge!</span>` : "");
+  $("#navMap").innerHTML = `<span class="ic">🗺️</span>Map` + (ready ? ` <span class="badge">${Math.min(ready, 99)}</span>` : "");
+  $("#navShop").innerHTML = `<span class="ic">🏪</span>Shop` + (mergeReady ? ` <span class="badge">!</span>` : "");
   // goal strip: always tell the player what to do next
   const goal = $("#goal"); let gt, gp = 0, go = false;
   const rdy = ["taxi", "bus", "train"].find(t => shopState(t).ok);
   if (rdy) { gt = `✨ Merge ready: make a ${TYPES[rdy].name}! Tap here`; go = true; }
   else {
     const nt = ["taxi", "bus", "train"].find(t => ownedCount(t) < MAXV);
-    if (canPrestige()) { gt = "⭐ Prestige ready! Tap here"; gp = 1; go = true; }
-    else if (nt) { const m = TYPES[nt].merge, have = maxedCount(m.from); gt = `🎯 Max out ${m.n} ${TYPES[m.from].name}s (${have}/${m.n}) → 1 ${TYPES[nt].name}` + (ready ? ` · ⬆ ${Math.min(ready, 99)} ready` : ""); gp = have / m.n; }
+    if (canPrestige()) { gt = "⭐ Prestige ready! Open City tab"; gp = 1; go = true; }
+    else if (nt) { const m = TYPES[nt].merge, have = maxedCount(m.from); gt = `🎯 Max out ${m.n} ${m.from === "bus" ? "Buses" : SHORT[m.from] + "s"} (${have}/${m.n}) → 1 ${SHORT[nt]}` + (ready ? ` · ⬆ ${Math.min(ready, 99)} ready` : ""); gp = have / m.n; }
     else if (ownedCount("plane") < MAXV) { gt = `🎯 Save $${fmt(buyCost("plane"))} for a Jet Plane`; gp = G.coins / buyCost("plane"); go = G.coins >= buyCost("plane"); }
     else { gt = `🎯 Max out every vehicle → Prestige (${G.vehicles.filter(isMaxed).length}/${G.vehicles.length})`; gp = G.vehicles.filter(isMaxed).length / G.vehicles.length; }
   }
   $("#goalTxt").textContent = gt; $("#goalBar").style.width = (clamp(gp, 0, 1) * 100) + "%"; goal.classList.toggle("go", go);
-  goal.dataset.tab = (rdy || go) ? "shop" : "fleet";
-  $("#tabShop").innerHTML = "🛒 Shop" + (mergeReady ? ` <span class="badge">merge!</span>` : canPrestige() ? ` <span class="badge">⭐</span>` : "");
+  goal.dataset.tab = rdy ? "shop" : go && ownedCount("plane") < MAXV && !canPrestige() ? "shop" : "map";
   const now = Date.now(), rb = $("#rushBtn");
-  if (now < G.rushEnd) { rb.textContent = "🚦 " + fmtTime((G.rushEnd - now) / 1000); rb.classList.add("on"); rb.disabled = true; }
-  else if (now < G.rushReadyAt) { rb.textContent = "🚦 " + fmtTime((G.rushReadyAt - now) / 1000); rb.classList.remove("on"); rb.disabled = true; }
-  else { rb.textContent = "🚦 Rush ×2"; rb.classList.remove("on"); rb.disabled = false; }
+  if (now < G.rushEnd) { rb.textContent = "🚀 " + fmtTime((G.rushEnd - now) / 1000); rb.classList.add("on"); rb.disabled = true; }
+  else if (now < G.rushReadyAt) { rb.textContent = "🚀 " + fmtTime((G.rushReadyAt - now) / 1000); rb.classList.remove("on"); rb.disabled = true; }
+  else { rb.textContent = "🚀 Rush ×2"; rb.classList.remove("on"); rb.disabled = false; }
 }
-$("#rushBtn").onclick = () => { const now = Date.now(); if (now < G.rushReadyAt) return; G.rushEnd = now + 30000; G.rushReadyAt = now + 150000; updateHeader(); };
-$("#tipBtn").onclick = () => {
+function doRush() { const now = Date.now(); if (now < G.rushReadyAt) return; G.rushEnd = now + 30000; G.rushReadyAt = now + 150000; updateHeader(); }
+function doTip() {
   const t = Math.max(2, incomeRate * 0.15) * rushMult(); earn(t);
   floaters.push({ x: cam.l + rand(0.25, 0.75) * cvW / cam.z, y: cam.t + rand(0.25, 0.75) * cvH / cam.z, t: 0, txt: "+" + fmt(t) }); updateHeader();
-};
+}
+$("#rushBtn").onclick = doRush;
+$("#tipBtn").onclick = doTip;
 $("#menuBtn").onclick = () => { $("#menuStats").textContent = "This run: $" + fmt(G.total) + (G.stars ? " · ⭐ " + G.stars + " (income ×" + starMult().toFixed(1) + ")" : ""); $("#menu").classList.add("show"); };
 $("#closeMenu").onclick = () => $("#menu").classList.remove("show");
-$("#resetBtn").onclick = () => { if (confirm("Reset everything and start over?")) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} nextVid = 1; newGame(); $("#menu").classList.remove("show"); const v0 = G.vehicles[0]; centerOn(v0.x, v0.y); buildPanel(); updateHeader(); toast("New city founded!"); } };
+$("#resetBtn").onclick = () => { if (confirm("Reset everything and start over?")) { try { localStorage.removeItem(SAVE_KEY); } catch (e) {} nextVid = 1; newGame(); $("#menu").classList.remove("show"); ui.detail = null; ui.tab = "trans"; snapCamera(); buildPanel(); updateHeader(); toast("New city founded!"); } };
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3000); }
 
@@ -1048,7 +1426,7 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.ad
 function save() {
   try {
     G.lastSeen = Date.now(); G.rate = incomeRate;
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ coins: G.coins, total: G.total, rushEnd: G.rushEnd, rushReadyAt: G.rushReadyAt, lastSeen: G.lastSeen, rate: G.rate, nextVid, stars: G.stars, life: G.life, runT: G.runT,
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ coins: G.coins, total: G.total, rushEnd: G.rushEnd, rushReadyAt: G.rushReadyAt, lastSeen: G.lastSeen, rate: G.rate, nextVid, stars: G.stars, life: G.life, runT: G.runT, stage: G.stage, peak: G.peak,
       vehicles: G.vehicles.map(v => ({ id: v.id, type: v.type, lv: v.lv, earned: v.earned, trips: v.trips })) }));
   } catch (e) {}
 }
@@ -1059,6 +1437,10 @@ function load() {
     resetStops();
     G = { coins: d.coins, total: d.total, rushEnd: d.rushEnd || 0, rushReadyAt: d.rushReadyAt || 0, lastSeen: d.lastSeen, rate: d.rate || 0, vehicles: [], stars: d.stars || 0, life: d.life || 0, runT: d.runT || 0 };
     nextVid = d.nextVid || 1;
+    G.peak = Math.max(d.peak || 0, d.vehicles.length);
+    { const ts = d.vehicles.map(s => s.type), has = t => ts.includes(t); let st = d.stage || 0;       // restore the grown city before vehicles spawn
+      if (ts.length >= 3) st = Math.max(st, 1); if (ts.length >= 5 || has("taxi") || has("plane")) st = Math.max(st, 2); if (has("bus") || G.peak >= 8) st = Math.max(st, 3); if (has("train")) st = 4;
+      applyStage(st, false); }
     for (const s of d.vehicles) { const v = makeVeh(s.type, s.lv, s.earned, s.trips, s.id); G.vehicles.push(v); }
     nextVid = Math.max(nextVid, ...G.vehicles.map(v => v.id + 1), 1);
     if (!G.vehicles.length) addVehicle("bike");
@@ -1075,7 +1457,9 @@ function frame(now) {
   if (dt > 1.5) { const e = incomeRate * dt * 0.6; if (e > 0) { earn(e); toast(`While you were away: +$${fmt(e)}`); } dt = 0.05; }
   dt = Math.min(dt, 0.1);
   tick(dt); secT += dt;
-  if (secT >= 1) { secT -= 1; bucketT = (bucketT + 1) % buckets.length; buckets[bucketT] = 0; runSecs++; incomeRate = buckets.reduce((a, b) => a + b, 0) / Math.min(buckets.length, runSecs); }
+  if (reg) { const k = Math.min(1, dt * 2.5); for (const p of ["x0", "y0", "x1", "y1"]) reg[p] += (STAGE_RECT[p] - reg[p]) * k; }   // veil slides away as the city grows
+  autoCamera(dt);
+  if (secT >= 1) { secT -= 1; updateStage(null); bucketT = (bucketT + 1) % buckets.length; buckets[bucketT] = 0; runSecs++; incomeRate = buckets.reduce((a, b) => a + b, 0) / Math.min(buckets.length, runSecs); }
   uiT += dt; saveT += dt;
   if (uiT >= 0.2) { uiT = 0; updateHeader(); refreshUI(); }
   if (saveT >= 5) { saveT = 0; save(); }
@@ -1085,7 +1469,7 @@ window.addEventListener("beforeunload", save);
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
 
 if (!load()) newGame();
-buildStatic(); resize(); buildPanel(); updateHeader();
+buildStatic(); applyPanel(); updateHeader();
 requestAnimationFrame(t => { last = t; frame(t); });
 </script>
 </body>
